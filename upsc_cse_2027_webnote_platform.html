@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSC CSE 2027 WebNote Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Mammoth.js for Client-Side .docx Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <!-- PDF.js for Client-Side .pdf Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Fonts: Inter (UI/Sans), Lora (Reading Serif), JetBrains Mono (Editor) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & EYE-FRIENDLY THEMES (Light, Warm Sepia, Dark)
+       ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-app: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-subtle: #f1f5f9;
+      --bg-accent-soft: #eef2ff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.1);
+    }
+
+    [data-theme="sepia"] {
+      --bg-app: #f7f1e3;
+      --bg-sidebar: #efe6d2;
+      --bg-surface: #fbf7ed;
+      --bg-surface-hover: #efe6d2;
+      --bg-subtle: #eadfc8;
+      --bg-accent-soft: #e8dec8;
+      --text-primary: #2d241b;
+      --text-secondary: #5c4b37;
+      --text-muted: #7a6852;
+      --border-color: #dfd2b8;
+      --accent: #9a5b13;
+      --accent-hover: #7c470c;
+      --success: #2f7d4a;
+      --success-soft: #e6f2ea;
+      --danger: #b53838;
+      --danger-soft: #f8e5e5;
+      --warning: #a16207;
+      --warning-soft: #f6ebd5;
+      --info: #1d6f8a;
+      --info-soft: #e6f1f5;
+      --shadow-sm: 0 1px 2px rgba(45, 36, 27, 0.06);
+      --shadow-md: 0 6px 18px -4px rgba(45, 36, 27, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0f172a;
+      --bg-sidebar: #111827;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #273549;
+      --bg-subtle: #1e293b;
+      --bg-accent-soft: #1e1b4b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --success: #34d399;
+      --success-soft: #064e3b;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --warning: #fbbf24;
+      --warning-soft: #451a03;
+      --info: #38bdf8;
+      --info-soft: #082f49;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    :root {
+      --reader-font-size: 16px;
+      --reader-line-height: 1.7;
+      --reader-font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* ==========================================================================
+       2. FULL-VIEWPORT LOCKED APP SHELL (Independent Sidebar & Reader Scroll)
+       ========================================================================== */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      background-color: var(--bg-app);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 30;
+    }
+
+    .workspace-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* Fixed, Independently Scrollable Sidebar */
+    .sidebar-panel {
+      width: 320px;
+      max-width: 88vw;
+      height: 100%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar-panel.collapsed {
+        width: 0;
+        border-right: none;
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .sidebar-panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 40;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar-panel.mobile-open {
+        transform: translateX(0);
+      }
+    }
+
+    /* Independently Scrollable Main Reading Pane */
+    .reader-pane {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-width: 0;
+      background-color: var(--bg-app);
+      scroll-behavior: smooth;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+
+    /* Theme Helpers */
+    .t-bg-app { background-color: var(--bg-app); }
+    .t-bg-sidebar { background-color: var(--bg-sidebar); }
+    .t-bg-surface { background-color: var(--bg-surface); }
+    .t-bg-subtle { background-color: var(--bg-subtle); }
+    .t-text-primary { color: var(--text-primary); }
+    .t-text-secondary { color: var(--text-secondary); }
+    .t-text-muted { color: var(--text-muted); }
+    .t-border { border-color: var(--border-color); }
+
+    /* ==========================================================================
+       3. FLUID READER TYPOGRAPHY & ZOOM REFLOW
+       ========================================================================== */
+    .reader-wrapper {
+      width: 100%;
+      max-width: 82ch;
+      margin: 0 auto;
+    }
+
+    .prose-content {
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
+      font-family: var(--reader-font-family);
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+    .prose-content h1, .prose-content h2, .prose-content h3, .prose-content h4 {
+      color: var(--text-primary);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 1.5em;
+      margin-bottom: 0.55em;
+    }
+    .prose-content h1 { font-size: 1.55em; }
+    .prose-content h2 { font-size: 1.32em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border-color); }
+    .prose-content h3 { font-size: 1.15em; }
+    .prose-content p { margin: 0 0 1.05em 0; }
+    .prose-content ul, .prose-content ol { margin: 0 0 1.05em 0; padding-left: 1.5em; }
+    .prose-content ul { list-style-type: disc; }
+    .prose-content ol { list-style-type: decimal; }
+    .prose-content li { margin-bottom: 0.4em; }
+    .prose-content strong { font-weight: 600; color: var(--text-primary); }
+    .prose-content blockquote {
+      border-left: 3px solid var(--accent);
+      background-color: var(--bg-subtle);
+      padding: 0.75em 1.1em;
+      margin: 1.2em 0;
+      border-radius: 0 0.6rem 0.6rem 0;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .prose-content code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.87em;
+      background-color: var(--bg-subtle);
+      padding: 0.15em 0.4em;
+      border-radius: 0.35rem;
+    }
+    .prose-content pre {
+      background-color: var(--bg-subtle);
+      padding: 1em;
+      border-radius: 0.65rem;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      margin: 1.2em 0;
+    }
+    .prose-content pre code { background: transparent; padding: 0; }
+    .prose-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      margin: 1.25em auto;
+      display: block;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1.25em 0;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+    .prose-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92em;
+      text-align: left;
+    }
+    .prose-content th {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 0.7em 0.95em;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .prose-content td {
+      padding: 0.65em 0.95em;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    .prose-content tr:last-child td { border-bottom: none; }
+
+    /* ==========================================================================
+       4. STICKY SECONDARY TAB BAR & INTERACTIVE CARDS
+       ========================================================================== */
+    .sticky-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-app);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      position: relative;
+      padding: 0.75rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .study-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
+    }
+    .study-card:hover { border-color: var(--accent); }
+
+    .pyq-option {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: 0.65rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+    }
+    .pyq-option:hover:not(:disabled) {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--accent);
+    }
+    .pyq-option.correct {
+      background-color: var(--success-soft);
+      border-color: var(--success);
+    }
+    .pyq-option.wrong {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* Hover Action Buttons in Sidebar */
+    .tree-row .row-actions { opacity: 0; transition: opacity 0.15s ease; }
+    .tree-row:hover .row-actions, .tree-row:focus-within .row-actions { opacity: 1; }
+    @media (max-width: 1023px) { .tree-row .row-actions { opacity: 1; } }
+
+    /* Spin Animation for Sync Button */
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-icon { display: inline-block; animation: spin 0.9s linear infinite; }
+
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 0.7rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Styling */
+    @media print {
+      .app-shell, #toast-container, .no-print { display: none !important; }
+      html, body {
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #print-only-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #0f172a !important;
+      }
+      #print-only-container.print-onepager {
+        font-size: 11px !important;
+        line-height: 1.38 !important;
+      }
+      #print-only-container.print-onepager h1 { font-size: 16px !important; margin: 0 0 4px 0 !important; }
+      #print-only-container.print-onepager h2 { font-size: 13px !important; margin: 8px 0 4px 0 !important; }
+      #print-only-container.print-onepager h3 { font-size: 11.5px !important; margin: 6px 0 2px 0 !important; }
+      #print-only-container.print-onepager .rev-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+      }
+      #print-only-container.print-onepager .rev-card {
+        padding: 8px !important;
+        break-inside: avoid !important;
+      }
+      #print-only-container svg { max-height: 170px !important; }
+    }
+
+    /* Revision One-Pager Cards & SVG Concept Map */
+    .rev-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 0.85rem;
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .rev-card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .concept-map-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+    }
+    .concept-map-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP BAR (Fixed Header: Hide/Show Menu, Brand, Search, Reading, Sync)
+         ====================================================================== -->
+    <header class="top-bar px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Left: Hide/Show Menu Button + Brand -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button
+          id="menu-toggle-btn"
+          onclick="toggleSidebar()"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border t-border t-bg-surface t-text-primary text-xs font-semibold hover:opacity-85 shrink-0"
+          title="Hide or Show Syllabus Menu"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span id="menu-toggle-label" class="hidden sm:inline">Hide Menu</span>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style="background-color: var(--accent);">U</div>
+          <div class="truncate">
+            <span class="font-bold text-sm tracking-tight t-text-primary">UPSC CSE 2027</span>
+            <span class="hidden md:inline text-xs t-text-muted ml-1.5">WebNote Platform</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Global Search -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 t-text-muted pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            id="global-search"
+            type="text"
+            placeholder="Search 166 topics, notes, current affairs..."
+            class="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border t-border t-bg-surface t-text-primary focus:outline-none focus:ring-2"
+            style="--tw-ring-color: var(--accent);"
+            oninput="handleSearch(this.value)"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 t-text-muted hover:t-text-primary text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- Right: Reading Settings & GitHub Sync -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Typography & Theme Popover -->
+        <div class="relative">
+          <button onclick="toggleReadingMenu()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85" title="Reading & Font Settings">
+            <span>Aa</span>
+            <span class="hidden md:inline text-[11px] font-normal t-text-muted">Reading</span>
+          </button>
+          <div id="reading-menu" class="hidden absolute right-0 mt-2 w-68 p-4 rounded-xl border t-border t-bg-surface shadow-xl z-50 space-y-4">
+            <!-- Theme -->
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider t-text-muted mb-2">Theme</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setTheme('light')" class="theme-btn py-1.5 px-2 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-900" data-theme-btn="light">Light</button>
+                <button onclick="setTheme('sepia')" class="theme-btn py-1.5 px-2 rounded-lg text-xs font-medium border border-amber-200 bg-[#f7f1e3] text-[#2d241b]" data-theme-btn="sepia">Sepia</button>
+                <button onclick="setTheme('dark')" class="theme-btn py-1.5 px-2 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 text-slate-100" data-theme-btn="dark">Dark</button>
+              </div>
+            </div>
+            <!-- Font Size -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider t-text-muted">Font Size</p>
+                <span id="font-size-val" class="text-xs font-mono t-text-secondary">16px</span>
+              </div>
+              <input type="range" id="font-size-slider" min="14" max="24" step="1" value="16" oninput="setFontSize(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <!-- Line Height -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider t-text-muted">Line Height</p>
+                <span id="line-height-val" class="text-xs font-mono t-text-secondary">1.7</span>
+              </div>
+              <input type="range" id="line-height-slider" min="1.4" max="2.0" step="0.1" value="1.7" oninput="setLineHeight(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <!-- Font Style -->
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider t-text-muted mb-2">Font Family</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="setFontFamily('sans')" id="font-sans-btn" class="py-1.5 rounded-lg border t-border text-xs font-medium t-text-primary">Sans-Serif</button>
+                <button onclick="setFontFamily('serif')" id="font-serif-btn" class="py-1.5 rounded-lg border t-border text-xs font-medium t-text-primary" style="font-family: 'Lora', serif;">Reading Serif</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- One-Click Pull Latest Button (Visible when GitHub Connected) -->
+        <button
+          id="quick-sync-btn"
+          onclick="syncNowFromGitHub()"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85"
+          title="Pull latest notes & progress from GitHub"
+        >
+          <span id="quick-sync-icon">↻</span>
+          <span class="hidden md:inline">Sync</span>
+        </button>
+
+        <!-- GitHub Sync Settings Button -->
+        <button onclick="openGitHubModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-medium t-text-secondary hover:opacity-85" title="GitHub Sync & Offline Backup">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sync-label" class="hidden sm:inline">Local Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         BODY WORKSPACE: Fixed Sidebar + Independently Scrollable Reader Pane
+         ====================================================================== -->
+    <div class="workspace-body">
+      <!-- Mobile Backdrop -->
+      <div id="mobile-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden" onclick="toggleSidebar(false)"></div>
+
+      <!-- LEFT SIDEBAR -->
+      <aside id="sidebar" class="sidebar-panel">
+        <!-- Sidebar Top: Progress + Mobile Search + Filter Pills -->
+        <div class="p-3 border-b t-border space-y-2.5 shrink-0">
+          <!-- Mobile Search -->
+          <div class="sm:hidden relative">
+            <input
+              id="mobile-search"
+              type="text"
+              placeholder="Search syllabus & notes..."
+              class="w-full pl-3 pr-7 py-1.5 text-xs rounded-lg border t-border t-bg-surface t-text-primary focus:outline-none"
+              oninput="handleSearch(this.value)"
+            />
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold t-text-secondary">Overall Syllabus Progress</span>
+              <span id="overall-progress-text" class="font-mono font-semibold t-text-primary">0 / 166 (0%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full t-bg-subtle overflow-hidden">
+              <div id="overall-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--success);"></div>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="grid grid-cols-3 gap-1">
+            <button onclick="setFilter('all')" id="filter-all" class="filter-pill py-1.5 px-2 rounded-lg text-[11px] font-semibold border t-border transition-all">All</button>
+            <button onclick="setFilter('incomplete')" id="filter-incomplete" class="filter-pill py-1.5 px-2 rounded-lg text-[11px] font-semibold border t-border transition-all">Incomplete</button>
+            <button onclick="setFilter('prelims')" id="filter-prelims" class="filter-pill py-1.5 px-2 rounded-lg text-[11px] font-semibold border t-border transition-all">Prelims</button>
+          </div>
+        </div>
+
+        <!-- Independently Scrollable Syllabus Tree -->
+        <nav id="syllabus-tree" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+          <!-- Rendered via JS -->
+        </nav>
+
+        <!-- Sidebar Footer: + New Paper -->
+        <div class="p-2.5 border-t t-border shrink-0">
+          <button onclick="openAddModal('paper')" class="w-full py-2 px-3 rounded-lg text-xs font-semibold border t-border t-bg-surface t-text-primary hover:opacity-85 flex items-center justify-center gap-1.5">
+            <span>+ New Paper</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN READING PANE -->
+      <main id="reader-pane" class="reader-pane">
+        <div id="topic-mount" class="pb-16">
+          <!-- Rendered via JS -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: ADD PAPER / SUBJECT / SUBTOPIC
+       ======================================================================== -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-md rounded-2xl border t-border t-bg-surface p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="add-modal-title" class="text-base font-bold t-text-primary">Add Section</h3>
+        <button onclick="closeModal('add-modal')" class="t-text-muted hover:t-text-primary">✕</button>
+      </div>
+      <div id="add-modal-fields" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('add-modal')" class="px-4 py-2 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+        <button onclick="confirmAddSection()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: CONFIRM DELETE (No native confirm())
+       ======================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-sm rounded-2xl border t-border t-bg-surface p-6 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold t-text-primary" id="confirm-modal-title">Confirm Removal</h3>
+      <p class="text-xs t-text-secondary leading-relaxed" id="confirm-modal-msg"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+        <button id="confirm-modal-btn" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background-color: var(--danger);">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: PER-SECTION QUICK IMPORT (.docx, .pdf, .md, Paste Gemini/NBLM)
+       ======================================================================== -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-2xl rounded-2xl border t-border t-bg-surface p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="import-modal-title" class="text-base font-bold t-text-primary">Quick Import</h3>
+          <p id="import-modal-subtitle" class="text-xs t-text-muted">Import into active section</p>
+        </div>
+        <button onclick="closeModal('import-modal')" class="t-text-muted hover:t-text-primary">✕</button>
+      </div>
+
+      <!-- Append vs Replace Toggle (Default: Append) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl t-bg-subtle border t-border">
+        <span class="text-xs font-semibold t-text-primary">Import Mode:</span>
+        <div class="inline-flex rounded-lg border t-border t-bg-app p-0.5">
+          <button id="mode-append-btn" onclick="setImportMode('append')" class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Append (Default)</button>
+          <button id="mode-replace-btn" onclick="setImportMode('replace')" class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Replace Existing</button>
+        </div>
+      </div>
+
+      <!-- Import Source Tabs: Upload File vs Paste Text -->
+      <div class="flex border-b t-border gap-4">
+        <button id="src-file-tab" onclick="setImportSourceTab('file')" class="pb-2 text-xs font-semibold border-b-2 transition-all">Upload File (.docx, .pdf, .md, Image)</button>
+        <button id="src-paste-tab" onclick="setImportSourceTab('paste')" class="pb-2 text-xs font-semibold border-b-2 transition-all">Paste from Gemini / NotebookLM</button>
+      </div>
+
+      <!-- FILE UPLOAD PANE -->
+      <div id="import-file-pane" class="space-y-3">
+        <div
+          id="drop-zone"
+          class="border-2 border-dashed t-border rounded-xl p-6 text-center space-y-2 cursor-pointer hover:opacity-90 transition-all t-bg-app"
+          onclick="document.getElementById('quick-import-file').click()"
+        >
+          <p class="text-sm font-semibold t-text-primary">Drop .docx, .pdf, .md, .txt, or Image here</p>
+          <p class="text-xs t-text-muted">or click to browse from your device</p>
+          <input type="file" id="quick-import-file" class="hidden" accept=".docx,.pdf,.md,.txt,image/*" onchange="handleQuickImportFile(event)" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs t-text-secondary cursor-pointer">
+          <input type="checkbox" id="pdf-snapshots-cb" class="rounded accent-indigo-600" />
+          <span>For PDFs: Also include page visual snapshots as zoomable images (useful for maps/diagrams/scans)</span>
+        </label>
+
+        <div id="import-file-status" class="hidden p-3 rounded-lg text-xs t-bg-subtle t-text-primary font-medium"></div>
+      </div>
+
+      <!-- PASTE TEXT PANE -->
+      <div id="import-paste-pane" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs t-text-secondary">Paste structured output from Gemini or NotebookLM:</span>
+          <button onclick="copyImportTemplate()" class="px-2.5 py-1 rounded-lg border t-border t-bg-app text-xs font-semibold t-text-primary hover:opacity-80">
+            Copy Format Template
+          </button>
+        </div>
+        <textarea
+          id="import-paste-textarea"
+          rows="10"
+          class="w-full p-3 rounded-xl border t-border t-bg-app t-text-primary font-mono text-xs leading-relaxed focus:outline-none focus:ring-2"
+          style="--tw-ring-color: var(--accent);"
+          placeholder="Paste content here..."
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t t-border">
+        <button onclick="closeModal('import-modal')" class="px-4 py-2 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+        <button id="import-confirm-btn" onclick="executeQuickImport()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">Import & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: ADD ITEM (Current Affair / Prelims PYQ / Mains PYQ)
+       ======================================================================== -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl border t-border t-bg-surface p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="item-modal-title" class="text-base font-bold t-text-primary">Add Item</h3>
+        <button onclick="closeModal('item-modal')" class="t-text-muted hover:t-text-primary">✕</button>
+      </div>
+      <div id="item-modal-fields" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t t-border">
+        <button onclick="closeModal('item-modal')" class="px-4 py-2 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+        <button onclick="confirmAddTabItem()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: GITHUB PRIVATE REPO SYNC & OFFLINE BACKUP
+       ======================================================================== -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl border t-border t-bg-surface p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold t-text-primary">Private GitHub Repo Sync &amp; Backup</h3>
+        <button onclick="closeModal('github-modal')" class="t-text-muted hover:t-text-primary">✕</button>
+      </div>
+      <p class="text-xs t-text-secondary leading-relaxed">
+        Syncs <code class="px-1 rounded t-bg-subtle">syllabus.json</code>, <code class="px-1 rounded t-bg-subtle">progress.json</code>, <code class="px-1 rounded t-bg-subtle">notes/&lt;id&gt;.json</code>, and <code class="px-1 rounded t-bg-subtle">assets/</code> across all devices automatically on open.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold t-text-secondary mb-1">GitHub Username</label>
+          <input id="gh-owner" type="text" placeholder="your-username" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold t-text-secondary mb-1">Repository Name</label>
+          <input id="gh-repo" type="text" placeholder="upsc-webnotes" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold t-text-secondary mb-1">Branch</label>
+          <input id="gh-branch" type="text" value="main" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold t-text-secondary mb-1">Fine-Grained PAT</label>
+          <input id="gh-token" type="password" placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+        </div>
+      </div>
+      <div id="gh-log" class="hidden p-3 rounded-lg text-[11px] font-mono t-bg-subtle t-text-secondary max-h-28 overflow-y-auto"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t t-border">
+        <button onclick="disconnectGitHub()" class="text-xs font-medium text-red-600 hover:underline">Disconnect</button>
+        <div class="flex gap-2">
+          <button onclick="pushAllToGitHub()" class="px-3 py-2 rounded-lg border t-border t-bg-app text-xs font-semibold t-text-primary hover:opacity-85">Push Local to Repo</button>
+          <button onclick="connectAndPullGitHub()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">Connect &amp; Pull</button>
+        </div>
+      </div>
+
+      <!-- Offline Safety Backup Section -->
+      <div class="p-3.5 rounded-xl t-bg-subtle border t-border space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold t-text-primary">Offline Safety Backup (.json)</span>
+          <span class="text-[11px] t-text-muted">All 166 topics, notes &amp; progress</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportFullBackup()" class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">
+            ⬇ Download Full Backup
+          </button>
+          <label class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85 cursor-pointer">
+            ⬆ Restore Backup
+            <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Dedicated Print-Only Container (Populated dynamically per active section) -->
+  <div id="print-only-container" class="hidden"></div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    // Configure PDF.js worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* ========================================================================
+       1. COMPLETE VERBATIM SYLLABUS DATA (7 PAPERS, 38 SUBJECTS, 166 SUBTOPICS)
+       ======================================================================== */
+    const RAW_SYLLABUS = `=== Mains GS-I ===
+Ancient History | Pre-History & Proto-History | Stone Age Cultures | Palaeolithic Age (Lower, Middle, Upper): quartzite tools, Bhimbetka rock art & hunting-gathering | R.S. Sharma (India's Ancient Past) – Ch. 4 | Prelims Heavy
+Ancient History | Pre-History & Proto-History | Stone Age Cultures (Mesolithic & Neolithic) | Mesolithic (microliths, Adamgarh, Bagor) & Neolithic Age (Mehrgarh, Burzahom, Chirand, early agriculture) | R.S. Sharma (India's Ancient Past) – Ch. 5 | Prelims Heavy
+Ancient History | Pre-History & Proto-History | Chalcolithic Cultures | Ahar-Banas, Kayatha, Malwa & Jorwe cultures; Ochre Coloured Pottery (OCP) & copper hoards | R.S. Sharma (India's Ancient Past) – Ch. 6 | Prelims Heavy
+Ancient History | Indus Valley Civilization | Town Planning & Sites | Grid town planning, Citadel vs. Lower Town, Great Bath, Granaries, Lothal dockyard & Dholavira water harvesting | R.S. Sharma (India's Ancient Past) – Ch. 7 | Prelims + Mains
+Ancient History | Indus Valley Civilization | Economy, Trade & Craft | Agriculture (ploughed field at Kalibangan), steatite seals, cubical weights, Mesopotamian (Meluhha) trade | R.S. Sharma (India's Ancient Past) – Ch. 7 | Prelims + Mains
+Ancient History | Indus Valley Civilization | Religion, Script & Decline | Pashupati seal, Mother Goddess, pictographic script & theories of decline (climate, floods, Aryan debate) | R.S. Sharma (India's Ancient Past) – Ch. 7 | Prelims + Mains
+Ancient History | Vedic Age | Early Vedic (Rigvedic) Period | Pastoral economy, tribal polity (Sabha, Samiti, Vidatha), Dasarajna battle & Rigvedic deities (Indra, Agni, Varuna) | R.S. Sharma (India's Ancient Past) – Ch. 8–9 | Prelims + Mains
+Ancient History | Vedic Age | Later Vedic Period | Iron technology (PGW), territorial Janapadas, rigid Varna system, Ashramas, Upanishadic philosophy & sacrifices | R.S. Sharma (India's Ancient Past) – Ch. 10 | Prelims + Mains
+Ancient History | Mahajanapadas & Heterodox Sects | Second Urbanization & Magadha | 16 Mahajanapadas (Anguttara Nikaya), Gana-Sanghas vs. Monarchies, NBPW pottery, punch-marked coins & rise of Magadha | R.S. Sharma (India's Ancient Past) – Ch. 11–12 | Prelims Heavy
+Ancient History | Mahajanapadas & Heterodox Sects | Buddhism (Core Teachings & Councils) | Life of Buddha, Four Noble Truths, Eightfold Path, 4 Buddhist Councils, Tripitakas & Hinayana vs. Mahayana | R.S. Sharma (India's Ancient Past) – Ch. 13 | Prelims + Mains
+Ancient History | Mahajanapadas & Heterodox Sects | Buddhism (Universities & Decline) | Bodhisattvas, Vajrayana, Buddhist universities (Nalanda, Vikramshila) & causes of decline in India | R.S. Sharma (India's Ancient Past) – Ch. 13 | Prelims + Mains
+Ancient History | Mahajanapadas & Heterodox Sects | Jainism & Ajivikas | 24 Tirthankaras, Triratna, Anekantavada, Syadvada, Digambara vs. Svetambara, Jain Councils & Ajivika sect | R.S. Sharma (India's Ancient Past) – Ch. 13 | Prelims + Mains
+Ancient History | Mauryan Empire | Polity & Administration | Chandragupta Maurya, Kautilya's Saptanga theory, Megasthenes' Indica & centralized provincial administration | R.S. Sharma (India's Ancient Past) – Ch. 14–15 | Prelims + Mains
+Ancient History | Mauryan Empire | Ashoka's Dhamma & Decline | Major/Minor Rock & Pillar Edicts, Kalinga War, Dhamma Mahamattas, welfare state & causes of Mauryan decline | R.S. Sharma (India's Ancient Past) – Ch. 15–16 | Prelims + Mains
+Ancient History | Post-Mauryan & Sangam Age | Foreign Dynasties & Trade | Indo-Greeks (Menander), Shakas (Rudradaman), Parthians & Kushanas (Kanishka, Silk Route, gold coins) | R.S. Sharma (India's Ancient Past) – Ch. 18–19 | Prelims Heavy
+Ancient History | Post-Mauryan & Sangam Age | Satavahanas | Gautamiputra Satakarni, land grants to Brahmanas/Buddhists, guild system (Shrenis) & Roman trade | R.S. Sharma (India's Ancient Past) – Ch. 20 | Prelims Heavy
+Ancient History | Post-Mauryan & Sangam Age | Sangam Age | Megalithic burials, Chera-Chola-Pandya polities, Sangam literature (Tolkappiyam, Silappadikaram) & ports (Muziris, Puhar) | R.S. Sharma (India's Ancient Past) – Ch. 21 | Prelims + Mains
+Ancient History | Gupta & Post-Gupta Period | Gupta Polity & Economy | Samudragupta (Prayag Prashasti), Chandragupta II, Fa-Hien, land grants (Agrahara), Vishti & trade decline | R.S. Sharma (India's Ancient Past) – Ch. 23–25 | Prelims + Mains
+Ancient History | Gupta & Post-Gupta Period | Gupta Culture & Science | Kalidasa, Aryabhata, Varahamihira, Sushruta, Puranic Hinduism (Bhagavatism) & Sanskrit literature | R.S. Sharma (India's Ancient Past) – Ch. 25 | Prelims + Mains
+Ancient History | Gupta & Post-Gupta Period | Harsha, Pallavas & Tripartite Struggle | Harshavardhana (Hiuen Tsang, Banabhatta), Pallavas (Kanchi), Chalukyas (Badami) & Palas-Pratiharas-Rashtrakutas | R.S. Sharma (India's Ancient Past) – Ch. 26–28 | Prelims Heavy
+Medieval History | Early Medieval India | Chola Empire | Rajaraja I & Rajendra I, Uttaramerur inscriptions (Sabha/Ur), temple economy & naval expeditions to Srivijaya | Satish Chandra (History of Medieval India) – Ch. 3 | Prelims + Mains
+Medieval History | Delhi Sultanate | Slave & Khalji Dynasties | Iltutmish (Chahalgani, Iqta), Balban (blood & iron) & Alauddin Khalji's market/agrarian/military reforms | Satish Chandra (History of Medieval India) – Ch. 5–6 | Prelims Heavy
+Medieval History | Delhi Sultanate | Tughlaqs, Sayyids & Lodis | Muhammad bin Tughlaq's experiments, Firoz Shah Tughlaq's canals/diwans, Timur's invasion & Lodi polity | Satish Chandra (History of Medieval India) – Ch. 7–8 | Prelims Heavy
+Medieval History | Vijayanagara & Bahmani | Vijayanagara Empire | Harihara & Bukka, Krishnadevaraya, Nayankara & Ayagar systems, Hampi & travellers (Nicolo Conti, Paes, Nuniz) | Satish Chandra (History of Medieval India) – Ch. 9 | Prelims + Mains
+Medieval History | Vijayanagara & Bahmani | Bahmani & Deccan Sultanates | Alauddin Hasan Bahman Shah, Mahmud Gawan's reforms & 5 Deccan Sultanates (Bijapur, Golconda, Ahmadnagar, etc.) | Satish Chandra (History of Medieval India) – Ch. 9 | Prelims Heavy
+Medieval History | Mughal Empire | Babur, Humayun & Sher Shah | First Battle of Panipat, Sher Shah Suri's administrative/currency (Rupiya)/revenue reforms & Grand Trunk Road | Satish Chandra (History of Medieval India) – Ch. 10–11 | Prelims Heavy
+Medieval History | Mughal Empire | Akbar's Consolidation | Mansabdari & Jagirdari systems, Zabti/Dahsala (Todar Mal), Ibadat Khana, Sulh-i-kul & Rajput policy | Satish Chandra (History of Medieval India) – Ch. 12 | Prelims + Mains
+Medieval History | Mughal Empire | Jahangir to Later Mughals | Nur Jahan, Shah Jahan, Aurangzeb's Deccan policy, agrarian crisis, Zamindars & causes of Mughal decline | Satish Chandra (History of Medieval India) – Ch. 13–15 | Prelims Heavy
+Medieval History | Marathas & Regional Powers | Marathas & Sikhism | Shivaji's Ashtapradhan, Chauth & Sardeshmukhi, Peshwas & Sikh Guru tradition to Maharaja Ranjit Singh | Satish Chandra (History of Medieval India) – Ch. 16 | Prelims Heavy
+Medieval History | Bhakti & Sufi Movements | Bhakti Movement | Alvars & Nayanars, Shankaracharya/Ramanuja/Madhva, Nirguna (Kabir, Nanak) vs. Saguna (Tulsidas, Mirabai, Chaitanya) | Satish Chandra (History of Medieval India) – Ch. 11 | Prelims + Mains
+Medieval History | Bhakti & Sufi Movements | Sufi Movement | Chishti, Suhrawardi & Naqshbandi Silsilas, Khanqah culture, Sama & Hindu-Muslim cultural synthesis | Satish Chandra (History of Medieval India) | Prelims + Mains
+Art & Culture | Indian Architecture | Indus Valley & Mauryan Art | Harappan seals/terracotta, Mauryan pillars (Sarnath), Barabar rock-cut caves & Stupa architecture (Sanchi, Bharhut) | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Indian Architecture | Post-Mauryan & Rock-Cut Caves | Chaityas vs. Viharas, Ajanta, Ellora (Kailasanatha), Elephanta, Karla, Bhaja & Udayagiri-Khandagiri caves | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Indian Architecture | Temple Architecture | Nagara (Odisha, Khajuraho, Solanki), Dravida (Pallava, Chola) & Vesara (Chalukya, Hoysala) styles | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Indian Architecture | Indo-Islamic & Modern Architecture | Arcuate style, Delhi Sultanate, Mughal (Humayun's Tomb, Taj Mahal, Fatehpur Sikri), Indo-Gothic & Neo-Roman | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Sculpture & Paintings | Sculpture Traditions | Gandhara vs. Mathura vs. Amaravati schools, Sarnath Gupta Buddha & Chola bronze (Nataraja) | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Sculpture & Paintings | Indian Paintings | Prehistoric rock paintings, Mural traditions (Ajanta, Bagh, Lepakshi) & Miniatures (Pala, Mughal, Rajput, Pahari) | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Performing Arts & Literature | Music, Dance, Theatre & Puppetry | Hindustani vs. Carnatic music, 8 Classical Dances, folk theatre (Yakshagana, Bhavai), puppetry & martial arts | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Art & Culture | Performing Arts & Literature | Literature, Philosophy & Heritage | Vedic/Buddhist/Jain/Sangam/Sanskrit literature, Shad-darshana (6 orthodox schools) & UNESCO Heritage Sites | Nitin Singhania (Indian Art & Culture) | Prelims + Mains
+Modern History | British Expansion & 1857 | Advent of Europeans & Wars | Portuguese, Dutch, English, French; Carnatic Wars, Plassey (1757), Buxar (1764), Anglo-Mysore, Maratha & Sikh wars | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | British Expansion & 1857 | Colonial Economy & Land Revenue | Permanent Settlement, Ryotwari, Mahalwari, commercialization of agriculture, deindustrialization & Drain of Wealth | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | British Expansion & 1857 | Peasant, Tribal & 1857 Uprisings | Sanyasi, Santhal, Munda, Indigo & Deccan riots; Revolt of 1857 causes, leaders, failure & GOI Act 1858 | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Socio-Religious Reforms | 19th Century Reform Movements | Rammohan Roy (Brahmo Samaj), Vidyasagar, Phule (Satyashodhak), Dayananda (Arya Samaj), Vivekananda & Aligarh | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Indian National Movement | Early Nationalism & Swadeshi (1885–1908) | Pre-INC bodies, Safety Valve debate, Moderates vs. Extremists, Partition of Bengal, Swadeshi & Surat Split | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Indian National Movement | Revolutionary & Home Rule (1908–1918) | Anushilan Samiti, Ghadar Party, Komagata Maru, Home Rule Leagues (Tilak/Besant) & Lucknow Pact (1916) | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Indian National Movement | Gandhi's Arrival & NCM (1917–1927) | Champaran, Kheda, Ahmedabad Mill; Rowlatt Act, Jallianwala Bagh, Khilafat-NCM, Chauri Chaura & Swarajists | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Indian National Movement | CDM, Round Table & 1935 Act (1927–1939) | Simon Commission, Nehru Report, Lahore Purna Swaraj, Dandi March, Gandhi-Irwin, RTCs, Poona Pact & GOI Act 1935 | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Indian National Movement | Quit India, INA & Independence (1939–1947) | August Offer, Cripps Mission, Quit India Movement, Bose & INA, Cabinet Mission, Mountbatten Plan & Partition | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Modern History | Constitutional & Admin History | Acts, Education & Press | Regulating Act 1773 to 1947 Act; Orientalist-Anglicist debate, Wood's Despatch, Vernacular Press Act & Civil Services | Spectrum (A Brief History of Modern India) | Prelims + Mains
+Post-Independence | Consolidation & Reorganization | Partition & Princely States | Refugee rehabilitation, Patel's integration (Junagadh, Hyderabad, Kashmir) & French/Portuguese enclaves | NCERT Cl. XII (Politics in India Since Independence) (Ch. 1) | Mains Only
+Post-Independence | Consolidation & Reorganization | Linguistic States & Language Issue | Dhar/JVP/Fazl Ali Commissions, States Reorganisation Act 1956, official language debate & regionalism | NCERT Cl. XII (Politics in India Since Independence) (Ch. 1, 8) | Mains Only
+Post-Independence | Political & Economic Currents | Polity, Reforms, Wars & Emergency | Congress system to coalitions, Land Reforms, Green Revolution, NAM, 1962/1965/1971 wars & 1975 Emergency | NCERT Cl. XII (Politics in India Since Independence) (Ch. 2–6) | Mains Only
+World History | 18th Century & Revolutions | Industrial, American & French Revolutions | Industrial Revolution (Britain, Germany, Japan); American War of Independence & French Revolution; German/Italian Unification | Arjun Dev (Story of Civilization Vol. II) | Mains Only
+World History | World Wars & Interwar Period | WWI, Russian Rev., Fascism & WWII | WWI, Treaty of Versailles, Russian Revolution (1917), Great Depression, Rise of Fascism/Nazism & WWII | Arjun Dev (Story of Civilization Vol. II) | Mains Only
+World History | Decolonization & Ideologies | Cold War & Political Philosophies | Decolonization in Asia (Indo-China) & Africa, Cold War, USSR collapse; Capitalism, Socialism & Communism | Arjun Dev (Story of Civilization Vol. II) | Mains Only
+Indian Society | Salient Features & Diversity | Unity in Diversity, Caste & Family | Rural/urban/tribal society, caste-class nexus, Sanskritization, changing family, marriage & kinship | NCERT Cl. XII (Indian Society) | Mains Only
+Indian Society | Women & Empowerment | Role of Women & Organizations | Women's movements, gender gap, feminization of agriculture/poverty, SHGs & constitutional/legal safeguards | NCERT Cl. XII (Indian Society) | Mains Only
+Indian Society | Population, Poverty & Urbanization | Demographics & Urban Issues | Demographic transition & dividend, poverty debates, urban sprawl, slums, urban floods & smart cities | NCERT Cl. XII (Indian Society) | Mains Only
+Indian Society | Globalization & Secularism | Globalization, Communalism & Regionalism | Globalization's impact (homogenization vs. glocalization); empowerment (SC/ST/OBC), secularism, communalism & regionalism | NCERT Cl. XII (Indian Society) | Mains Only
+Geography | Geomorphology | Earth's Origin, Interior & Rocks | Big Bang, geological time scale, Earth's interior (crust/mantle/core), seismic waves & igneous/sedimentary/metamorphic rocks | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Geomorphology | Plate Tectonics & Landforms | Continental drift, seafloor spreading, plate boundaries, earthquakes, volcanoes, weathering & erosional/depositional landforms | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Climatology | Atmosphere, Heat Budget & Winds | Atmosphere layers, insolation, heat budget, temperature inversion, pressure belts, planetary/local winds & jet streams | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Climatology | Cyclones & Climatic Regions | Air masses, fronts, tropical vs. temperate cyclones, El Nino/La Nina & Koppen's world climatic regions | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Oceanography | Relief, Salinity, Currents & Corals | Ocean bottom relief, temperature, salinity, warm/cold currents, tides, upwelling, coral reefs & bleaching | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Indian Physical Geography | Physiography & Drainage | Himalayas, Northern Plains, Peninsular Plateau, Coasts, Islands; Indus, Ganga, Brahmaputra & Peninsular rivers | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Indian Physical Geography | Monsoon, Vegetation & Soils | Indian monsoon mechanism (ITCZ, IOD, Mascarene High), forest types, soil types, soil erosion & conservation | Majid Husain (Geography of India & World) | Prelims + Mains
+Geography | Resources & Industry | Resource Distribution & Industrial Location | Key mineral, energy & water resources (world, South Asia, India); location factors for primary/secondary/tertiary industries | Majid Husain (Geography of India & World) | Prelims + Mains
+=== Mains GS-II ===
+Indian Polity | Constitutional Framework | Historical Underpinnings & Constituent Assembly | Company Rule (1773–1853) & Crown Rule (1858–1947) Acts; Constituent Assembly composition, committees & enactment | M. Laxmikanth (Indian Polity) – Ch. 1–2 | Prelims + Mains
+Indian Polity | Constitutional Framework | Preamble, Salient Features & Schedules | Preamble keywords (Sovereign, Socialist, Secular, Democratic, Republic), 12 Schedules & borrowed features | M. Laxmikanth (Indian Polity) – Ch. 3–4 | Prelims + Mains
+Indian Polity | Constitutional Framework | Amendment & Basic Structure Doctrine | Article 368 procedure (simple/special/state ratification), Kesavananda Bharati & Basic Structure elements | M. Laxmikanth (Indian Polity) – Ch. 10–11 | Prelims + Mains
+Indian Polity | Constitutional Framework | Union, Territory & Citizenship | Articles 1–4, state reorganization; Articles 5–11, Citizenship Act 1955 (acquisition/loss), OCI & CAA | M. Laxmikanth (Indian Polity) – Ch. 5–6 | Prelims Heavy
+Indian Polity | Rights & Duties | Fundamental Rights (Art. 12–22) | State (Art. 12), Judicial Review (Art. 13), Right to Equality (Art. 14–18) & Right to Freedom (Art. 19–22) | M. Laxmikanth (Indian Polity) – Ch. 7 | Prelims + Mains
+Indian Polity | Rights & Duties | Fundamental Rights (Art. 23–35) & Writs | Right against Exploitation (23–24), Freedom of Religion (25–28), Cultural Rights (29–30) & 5 Writs (Art. 32/226) | M. Laxmikanth (Indian Polity) – Ch. 7 | Prelims + Mains
+Indian Polity | Rights & Duties | DPSPs & Fundamental Duties | Socialistic, Gandhian & Liberal-Intellectual DPSPs (Art. 36–51), FR vs. DPSP conflict & Fundamental Duties (Art. 51A) | M. Laxmikanth (Indian Polity) – Ch. 8–9 | Prelims + Mains
+Indian Polity | Federalism & Local Bodies | Centre-State & Inter-State Relations | 7th Schedule lists, legislative/administrative/financial relations, GST Council, Inter-State Council & Governor's role | M. Laxmikanth (Indian Polity) – Ch. 14–15 | Prelims + Mains
+Indian Polity | Federalism & Local Bodies | Emergency Provisions | National (Art. 352), President's Rule (Art. 356) & Financial Emergency (Art. 360); effect on FRs (Art. 358 vs. 359) | M. Laxmikanth (Indian Polity) – Ch. 16 | Prelims + Mains
+Indian Polity | Federalism & Local Bodies | Panchayati Raj & Municipalities | 73rd & 74th Constitutional Amendments, Gram Sabha, State Finance/Election Commissions, PESA Act & urban devolution | M. Laxmikanth (Indian Polity) – Ch. 38–39 | Prelims + Mains
+Indian Polity | Separation of Powers & Comparison | Checks, Balances & Comparison | Separation of powers, Tribunals (Art. 323A/B), ADR; comparison of Indian Constitution with UK, USA, France & Germany | M. Laxmikanth (Indian Polity) | Mains Only
+Indian Polity | Executive (Union & States) | Union Executive | President (election, impeachment, veto, ordinance, pardon), Vice-President, PM, Council of Ministers & Attorney General | M. Laxmikanth (Indian Polity) – Ch. 17–20, 49 | Prelims + Mains
+Indian Polity | Executive (Union & States) | State Executive & Ministries | Governor (discretionary powers), Chief Minister, State CoM, Advocate General & Ministries/Departments functioning | M. Laxmikanth (Indian Polity) – Ch. 30–32, 50 | Prelims + Mains
+Indian Polity | Legislatures | Parliament & State Legislatures | Composition, Speaker/Chairman, Ordinary/Money/Financial Bills, Budgetary stages & Parliamentary Committees (PAC, Estimates) | M. Laxmikanth (Indian Polity) – Ch. 22–23, 33 | Prelims + Mains
+Indian Polity | Legislatures | Privileges, Anti-Defection & Decline | Parliamentary privileges, Anti-Defection Law (10th Schedule), Whip, Parliamentary decline & State Legislatures | M. Laxmikanth (Indian Polity) – Ch. 22, 65 | Prelims + Mains
+Indian Polity | Judiciary | Supreme Court, High Courts & Activism | Collegium system, SC/HC jurisdiction, Judicial Review, PIL, Judicial Activism vs. Overreach & Subordinate Courts | M. Laxmikanth (Indian Polity) – Ch. 26, 34–35 | Prelims + Mains
+Indian Polity | Elections & Pressure Groups | RPA 1950/1951 & Pressure Groups | Representation of the People Act (1950 & 1951), disqualification (Sec 8), MCC, electoral reforms & pressure groups | M. Laxmikanth (Indian Polity) – Ch. 67–68, 70 | Prelims + Mains
+Indian Polity | Constitutional & Statutory Bodies | Constitutional Bodies | ECI, CAG, UPSC/SPSC, Finance Commission, NCSC, NCST, NCBC, GST Council & Linguistic Minorities Officer | M. Laxmikanth (Indian Polity) – Ch. 42–51 | Prelims + Mains
+Indian Polity | Constitutional & Statutory Bodies | Statutory & Regulatory Bodies | NHRC, CVC, CBI, Lokpal & Lokayuktas, NITI Aayog, SEBI, TRAI, CCI, NGT & NCPCR | M. Laxmikanth (Indian Polity) – Ch. 52–62 | Prelims + Mains
+Governance | Transparency & Accountability | RTI, Citizen's Charters & Social Audit | RTI Act 2005, Official Secrets Act, Citizen's Charters, Sevottam framework & social audits | M. Laxmikanth (Governance in India) | Mains Only
+Governance | E-Governance & Civil Services | E-Governance Models & Reforms | E-governance models, DBT, JAM Trinity, DigiLocker, UMANG, digital divide & DPDP Act data protection | M. Laxmikanth (Governance in India) | Mains Only
+Governance | E-Governance & Civil Services | Role of Civil Services in Democracy | Civil services neutrality, lateral entry, Mission Karmayogi, performance appraisal & administrative reforms | M. Laxmikanth (Governance in India) | Mains Only
+Social Justice | Development & Civil Society | Policies, NGOs, SHGs & Cooperatives | Welfare scheme design/implementation issues; role of NGOs, SHGs, cooperatives & FCRA regulations | Economic Survey (Social Sector & Welfare) | Mains Only
+Social Justice | Vulnerable Sections | Welfare Schemes & Protective Laws | Laws & bodies for SC/ST, Women, Children (NCPCR/POCSO), Elderly, PwDs (RPwD Act) & Transgender persons | Economic Survey (Social Sector & Welfare) | Prelims + Mains
+Social Justice | Health, Education & Hunger | Health & Education Sector | Health (Ayushman Bharat, ABDM, public health spending); Education (NEP 2020, ASER, Skill India) | Economic Survey (Social Sector & Welfare) | Mains Only
+Social Justice | Health, Education & Hunger | Poverty, Malnutrition & Food Security | NFSA 2013, POSHAN Abhiyaan, NITI Aayog MPI, Global Hunger Index & social protection | Economic Survey (Social Sector & Welfare) | Prelims + Mains
+International Relations | India & Neighbourhood | Neighbourhood First Policy | India's bilateral relations with Pakistan, China, Nepal, Bhutan, Bangladesh, Sri Lanka, Maldives & Afghanistan | Pavneet Singh (International Relations) | Prelims + Mains
+International Relations | Major Powers & Regions | Bilateral & Regional Ties | India with USA, Russia, EU, UK, France, Japan, Australia; West Asia (I2U2, IMEC), Central Asia, ASEAN & Africa | Pavneet Singh (International Relations) | Mains Only
+International Relations | Groupings & Diaspora | Multilateral Groupings & Diaspora | SAARC, BIMSTEC, ASEAN, SCO, BRICS, QUAD, G20, IPEF; Indian Diaspora remittances, soft power & welfare | Pavneet Singh (International Relations) | Prelims + Mains
+International Relations | Global Institutions & Policies | UN, Bretton Woods & Global Treaties | UNSC reforms, WTO, IMF, World Bank, WHO, FATF, IAEA; impact of global policies (BRI, Indo-Pacific, trade wars) | Pavneet Singh (International Relations) | Prelims + Mains
+=== Mains GS-III ===
+Indian Economy | Growth, Planning & Inclusion | National Income & Macro Aggregates | GDP, GNP, NNP, GVA, Real vs. Nominal GDP, GDP deflator, NITI Aayog planning & inclusive growth | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | Monetary Policy & Banking | Money Supply, RBI & Inflation | M0–M3 money supply, RBI tools (Repo, SDF, CRR, SLR, OMO), MPC, CPI/WPI inflation & types of inflation | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | Monetary Policy & Banking | Banking Reforms, NPAs & NBFCs | PSBs, NBFCs, Basel III norms, Twin Balance Sheet problem, IBC 2016, NARCL, Differentiated Banks & UPI/CBDC | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | Fiscal Policy & Budgeting | Budget, Deficits & Taxation | Revenue vs. Capital Budget, Fiscal/Revenue/Primary deficits, FRBM Act, 16th Finance Commission, GST & Direct Tax | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | Financial Markets & External Sector | Capital Markets, BoP & Forex | Money vs. Capital markets, SEBI, green/sovereign bonds; BoP (Current vs. Capital Account), forex, NEER/REER & WTO | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | LPG Reforms & Industry | 1991 Reforms, Industry & Employment | 1991 LPG reforms, Make in India, PLI schemes, MSMEs, StartUp India, 4 Labour Codes & unemployment metrics (PLFS) | Vivek Singh (Indian Economy) | Prelims + Mains
+Indian Economy | Infrastructure & Investment | Infra Sectors & Investment Models | Energy, Ports, Roads, Railways, PM Gati Shakti, NIP; PPP models (BOT, HAM, EPC, Swiss Challenge) & FDI | Vivek Singh (Indian Economy) | Prelims + Mains
+Agriculture | Cropping & Irrigation | Cropping Patterns & Irrigation Tech | Kharif/Rabi/Zaid crops, agro-climatic zones, canal/groundwater/micro-irrigation (PMKSY) & water-use efficiency | Economic Survey (Agriculture & Food Management) | Prelims + Mains
+Agriculture | Marketing, MSP & Food Security | APMC, e-NAM, Subsidies & PDS | APMC reforms, e-NAM, FPOs, e-tech for farmers, farm subsidies vs. WTO Amber Box, MSP, PDS & buffer stocks | Economic Survey (Agriculture & Food Management) | Prelims + Mains
+Agriculture | Allied Sectors & Land Reforms | Animal Rearing, Food Processing & Land | White Revolution, Blue Revolution, sericulture; Food Processing supply chain & Mega Food Parks; Land reforms & SVAMITVA | Economic Survey (Agriculture & Food Management) | Mains Only
+Science & Technology | General Science Basics | Physics & Chemistry (Prelims) | NCERT fundamentals: motion, optics, sound, electricity, acids/bases, metals/non-metals & polymers | Ravi P. Agrahari (Science & Technology) | Prelims Heavy
+Science & Technology | General Science Basics | Biology & Human Health (Prelims) | Cell structure, plant/human physiology, nutrition, communicable/non-communicable diseases & immunity | Ravi P. Agrahari (Science & Technology) | Prelims Heavy
+Science & Technology | Space Technology | ISRO Missions, Orbits & Launch Vehicles | LEO/MEO/GEO/SSO orbits, PSLV, GSLV, LVM3, SSLV; Chandrayaan, Aditya-L1, Gaganyaan, NavIC & IN-SPACe | Ravi P. Agrahari (Science & Technology) | Prelims + Mains
+Science & Technology | Biotechnology & Health | CRISPR, GM Crops, Vaccines & AMR | DNA/RNA, CRISPR-Cas9, GM crops (DMH-11, Bt Cotton), stem cells, mRNA vaccines, CAR-T & Antimicrobial Resistance | Ravi P. Agrahari (Science & Technology) | Prelims + Mains
+Science & Technology | IT, Emerging Tech & IPR | AI, Quantum, Nanotech, Defence & IPR | AI, Blockchain, 5G/6G, Quantum Computing, Supercomputers, Nanotech, Missiles/Defence; Patents, GI & TKDL | Ravi P. Agrahari (Science & Technology) | Prelims + Mains
+Environment & Ecology | Ecology & Ecosystems | Functions, Cycles & Biomes | Terrestrial/aquatic ecosystems, food chains/webs, ecological pyramids, biogeochemical cycles & succession | Shankar IAS (Environment) | Prelims Heavy
+Environment & Ecology | Biodiversity & Conservation | Protected Areas, Species & Wetlands | Hotspots, IUCN Red List, National Parks, WLS, Biosphere Reserves, Tiger/Elephant Reserves, Ramsar Wetlands & Mangroves | Shankar IAS (Environment) | Prelims + Mains
+Environment & Ecology | Pollution & EIA | Pollution Types, Waste & EIA | Air (AQI, BS-VI), water, soil, e-waste, plastic/biomedical waste, bioremediation & EIA process/notifications | Shankar IAS (Environment) | Prelims + Mains
+Environment & Ecology | Climate Change & Laws | Global Conventions & Indian Acts | UNFCCC (COPs, Paris, Carbon Markets), CBD (Kunming-Montreal), CITES, Kigali; WPA 1972, EPA 1986, FCA & NGT | Shankar IAS (Environment) | Prelims + Mains
+Disaster Management | Disasters & Frameworks | Natural/Manmade Disasters & NDMA | Floods, urban floods, cyclones, earthquakes, landslides, GLOF, CBRN; NDMA, NDRF, Sendai Framework & Early Warning | NDMA Guidelines (Compendium) | Mains Only
+Internal Security | Extremism & External Actors | LWE, North-East & Proxy War | Development-extremism linkages, Left-Wing Extremism (SAMADHAN), North-East insurgency & J&K / external actors | Ashok Kumar (Challenges to Internal Security of India) | Mains Only
+Internal Security | Cyber Security & Organized Crime | Cyber, Social Media, PMLA & Terrorism | Cyber security architecture (CERT-In, NCIIPC), social media radicalization, money laundering (PMLA/FATF) & narco-terrorism | Ashok Kumar (Challenges to Internal Security of India) | Mains Only
+Internal Security | Border Management & Forces | Borders & Security Agencies | Border management (CIBMS, coastal security, Golden Triangle/Crescent); CAPFs, NIA, IB, R&AW & AFSPA debates | Ashok Kumar (Challenges to Internal Security of India) | Mains Only
+=== Mains GS-IV (Ethics) ===
+Ethics & Human Interface | Essence & Determinants | Dimensions & Consequences of Ethics | Essence, determinants & consequences of ethics in human actions; normative, descriptive & applied ethics | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Ethics & Human Interface | Private & Public Relationships | Ethical Dilemmas & Conflict of Interest | Ethics in private vs. public life; conflict of interest, impartiality & objectivity | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Ethics & Human Interface | Human Values & Socialization | Role of Family, Society & Leaders | Lessons from lives of great leaders, reformers & administrators; role of family, society & educational institutions | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Attitude | Content, Structure & Function | Attitude Formation & Change | CAB model (Cognitive, Affective, Behavioural), persuasion, social influence & political/moral attitudes | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Aptitude & Foundational Values | Civil Service Values | Integrity, Impartiality & Empathy | Aptitude vs. attitude; integrity, impartiality, non-partisanship, objectivity, dedication, empathy, tolerance & compassion | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Emotional Intelligence | Concepts & Utility | EI in Administration & Governance | Daniel Goleman's 5 components (self-awareness, self-regulation, motivation, empathy, social skills) & administrative utility | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Moral Thinkers | Western Moral Thinkers | Virtue, Deontology & Utilitarianism | Socrates, Plato (4 Cardinal Virtues), Aristotle (Golden Mean), Kant (Deontology), Bentham/Mill (Utilitarianism), Rawls | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Moral Thinkers | Indian Moral Thinkers | Classical & Modern Indian Philosophy | Upanishads, Gita (Nishkama Karma), Buddhism, Jainism, Kautilya, Gandhi, Vivekananda, Ambedkar & Tagore | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Public Service Ethics | Ethics in Public Administration | Laws, Rules, Conscience & Governance | Ethical dilemmas in govt/private institutions; laws, rules, regulations & conscience as sources; corporate governance | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Public Service Ethics | International Ethics | Global Justice & Funding Ethics | Ethical issues in international relations, Just War Theory, climate justice, refugee crisis & international funding | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Probity in Governance | Transparency, Codes & Corruption | RTI, Citizen's Charters & Public Funds | Philosophical basis of probity, RTI, Codes of Ethics vs. Conduct, Citizen's Charters, work culture, public funds & corruption | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+Case Studies | Applied Ethical Decision-Making | Stakeholder & Dilemma Frameworks | Structured practice: stakeholder mapping, ethical dilemmas, options evaluation & pragmatic administrative solutions | G. Subbarao (Ethics, Integrity & Aptitude) | Mains Only
+=== Essay ===
+Philosophical & Abstract | Values, Morality & Human Nature | Philosophical & Quote-Based Essays | Brainstorming quotes on wisdom, truth, ethics, simplicity, happiness, leadership & self-actualization | Yojana Magazine (Thematic Compilations) | Mains Only
+Philosophical & Abstract | Society, Culture & Civilization | Tradition vs. Modernity Themes | Essays on cultural diversity, tolerance, education, scientific temper & human progress | Yojana Magazine (Thematic Compilations) | Mains Only
+Socio-Economic | Growth, Inequality & Welfare | Inclusive Development Essays | Inclusive growth, poverty, health, education, women empowerment, rural-urban divide & demographic dividend | Yojana Magazine (Thematic Compilations) | Mains Only
+Polity, Governance & IR | Democracy, Federalism & Global Order | Governance & Geopolitics Essays | Constitutional morality, cooperative federalism, judicial reforms, India's global role & multilateralism | Yojana Magazine (Thematic Compilations) | Mains Only
+Science, Tech & Environment | AI, Climate & Sustainable Future | Tech Ethics & Ecology Essays | AI & ethics, digital transformation, climate justice, sustainable development & human-nature harmony | Yojana Magazine (Thematic Compilations) | Mains Only
+Essay Craft | Structure, Flow & Practice | Full-Length Timed Essays | Anecdotal/quote introductions, PESTLE/temporal body paragraphs, counter-arguments & visionary conclusions | Yojana Magazine (Thematic Compilations) | Mains Only
+=== Geo Optional - P1 ===
+Physical Geography | 1. Geomorphology | Interior, Tectonics & Mountain Building | Landform development factors, endogenetic/exogenetic forces, geomagnetism, continental drift, isostasy & plate tectonics | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 1. Geomorphology | Denudation, Slope & Cycles of Erosion | Weathering, mass wasting, Davis & Penck cycles of erosion, slope development, channel morphology & applied geomorphology | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 2. Climatology | Heat Budget, Winds & Air Masses | Temperature/pressure belts, atmospheric circulation, planetary/local winds, monsoons, jet streams, air masses & frontogenesis | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 2. Climatology | Cyclones, Classification & Climate Change | Temperate/tropical cyclones, Koppen/Thornthwaite/Trewartha classifications, hydrological cycle & global climatic change | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 3. Oceanography | Ocean Relief, Temperature & Salinity | Bottom topography of Atlantic, Indian & Pacific Oceans; temperature & salinity of oceans; heat & salt budgets | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 3. Oceanography | Deposits, Currents, Corals & Law of Sea | Ocean deposits, waves, currents, tides; marine resources, coral reefs/bleaching, sea-level changes & Law of the Sea | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 4. Biogeography | Soils & Plant/Animal Distribution | Genesis of soils, classification & distribution, soil erosion/conservation; world distribution of plants & animals; social forestry | Savindra Singh (Physical Geography) | Mains Only
+Physical Geography | 5. Environmental Geography | Ecology, Degradation & Policy | Principle of ecology, human ecological adaptations, ecosystem management, biodiversity, environmental hazards & legislation | Savindra Singh (Physical Geography) | Mains Only
+Human Geography | 1. Perspectives in Human Geography | Dualism, Quantitative & Radical | Areal differentiation, regional synthesis, dichotomy/dualism, environmentalism, quantitative revolution, radical/behavioural/welfare | Majid Husain (Human Geography) | Mains Only
+Human Geography | 1. Perspectives in Human Geography | Culture, Religion & HDI | Languages, religions, secularisation, cultural regions of the world & Human Development Index | Majid Husain (Human Geography) | Mains Only
+Human Geography | 2. Economic Geography | Resources, Agriculture & Industry | World economic development, energy crisis, limits to growth, world agriculture typology, food/nutrition & world industries | Majid Husain (Human Geography) | Mains Only
+Human Geography | 3. Population & Settlement | Population Theories & Migration | Growth/distribution of world population, demographic attributes, migration, world population problems & population theories | Majid Husain (Human Geography) | Mains Only
+Human Geography | 3. Population & Settlement | Rural & Urban Settlements | Types/patterns of rural settlements, hierarchy of urban settlements, urban morphology, Primate City, Rank-Size Rule & slums | Majid Husain (Human Geography) | Mains Only
+Human Geography | 4. Regional Planning | Concept, Growth Poles & Planning | Concept of a region, types of regions, growth centres & growth poles, regional imbalances & environmental issues in planning | Majid Husain (Human Geography) | Mains Only
+Human Geography | 5. Models, Theories & Laws | Spatial, Agricultural & Industrial Models | System analysis, Malthusian/Marxian/Demographic Transition, Central Place (Christaller), Perroux, Von Thunen, Weber, Losch, Heartland/Rimland | Majid Husain (Human Geography) | Mains Only
+=== Geo Optional - P2 ===
+Physical & Resources | 1. Physical Setting | Structure, Relief & Drainage | Space relationship of India with neighbours, structure & relief, drainage systems/watersheds & physiographic regions | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Physical & Resources | 1. Physical Setting | Monsoon, Vegetation & Soils | Indian monsoons, tropical cyclones, western disturbances, floods/droughts, climatic regions, natural vegetation & soils | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Physical & Resources | 2. Resources | Land, Water, Energy & Minerals | Land, surface/groundwater, energy, minerals, biotic & marine resources; forest/wildlife conservation & energy crisis | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Economic Geography | 3. Agriculture | Infrastructure, Cropping & Green Revolution | Irrigation, seeds, fertilizers, institutional factors, cropping patterns, agricultural productivity, Green Revolution & dryland farming | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Economic Geography | 3. Agriculture | Allied Sectors & Agro-Climatic Regions | Livestock, White Revolution, aquaculture, sericulture, agro-climatic zones & agro-ecological regions | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Economic Geography | 4. Industry | Evolution, Location & Industrial Complexes | Iron & steel, cotton textiles, sugar, fertilizers, paper, pharma, IT/knowledge parks, SEZs, tourism & eco-tourism | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Economic Geography | 5. Transport, Comm. & Trade | Networks, Ports & Foreign Trade | Road, railway, waterway, airway & pipeline networks; ports as gateways of trade, trade policy, EPZs & IT/space communication | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Human & Regional | 6. Cultural Setting | Races, Tribes, Languages & Demographics | Historical perspective of Indian society, racial/linguistic/ethnic diversities, religious minorities, tribes & demographic attributes | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Human & Regional | 7. Settlements | Rural & Urban Morphology | Rural settlement types/patterns, morphology of Indian cities, functional classification, conurbations, urban sprawl, slums & town planning | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Human & Regional | 8. Regional Development & Planning | Five Year Plans & Area Programmes | Decentralised planning, Panchayati Raj, Command Area, Watershed, backward/desert/drought-prone/hill/tribal & island planning | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Political & Contemporary | 9. Political Aspects | Federalism, Borders & Geopolitics | Geographical basis of federalism, state reorganisation, international boundaries, cross-border terrorism & Indian Ocean geopolitics | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Political & Contemporary | 10. Contemporary Issues | Hazards, Pollution, Disparities & River Linking | Landslides, earthquakes, floods/droughts, EIA, deforestation, desertification, regional disparities, river linking & globalisation | D.R. Khullar (India: A Comprehensive Geography) | Mains Only
+Map Work | Compulsory India Map Section | Physical, Economic & Cultural Sites | Mountains, passes, rivers, lakes, dams, National Parks, Biosphere Reserves, mines, ports & historical/cultural sites on India map | Oxford School Atlas | Mains Only`;
+
+    /* Parse RAW_SYLLABUS into hierarchical structure */
+    function buildDefaultSyllabus() {
+      const papers = [];
+      let currentPaper = null;
+      let topicCounter = 1;
+
+      RAW_SYLLABUS.split('\n').forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        const paperMatch = line.match(/^===\s*(.+?)\s*===$/);
+        if (paperMatch) {
+          currentPaper = {
+            id: 'paper_' + slugify(paperMatch[1]),
+            name: paperMatch[1],
+            subjects: []
+          };
+          papers.push(currentPaper);
+          return;
+        }
+        if (!currentPaper) return;
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length < 6) return;
+        const [subjectName, unitName, subtopicTitle, breakdown, reference, examFocus] = parts;
+
+        let subj = currentPaper.subjects.find(s => s.name === subjectName);
+        if (!subj) {
+          subj = {
+            id: currentPaper.id + '__' + slugify(subjectName),
+            name: subjectName,
+            topics: []
+          };
+          currentPaper.subjects.push(subj);
+        }
+
+        subj.topics.push({
+          id: 't_' + String(topicCounter++).padStart(3, '0') + '_' + slugify(subtopicTitle).slice(0, 28),
+          unit: unitName,
+          title: subtopicTitle,
+          breakdown,
+          reference,
+          examFocus
+        });
+      });
+      return papers;
+    }
+
+    function slugify(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    }
+
+    /* ========================================================================
+       2. RICH STARTER CONTENT (Mains GS-III -> Science & Tech -> AI, Quantum...)
+       ======================================================================== */
+    function getStarterNoteContent() {
+      return {
+        staticHtml: `<h2>1. Voice over Internet Protocol (VoIP)</h2>
+<p><strong>VoIP</strong> converts analog voice signals into digital data packets and transmits them over IP-based packet-switched broadband networks rather than traditional circuit-switched telephone lines (PSTN).</p>
+<ul>
+  <li><strong>Key Advantages:</strong> Significantly lower call costs (especially international), no dedicated telecom wiring needed over existing LANs, freedom from traditional roaming charges, and bundled voice, video, and data.</li>
+  <li><strong>Key Limitations:</strong> Relies on broadband bandwidth, latency, and electrical power; limited native support for emergency location-based calling; vulnerable to <strong>spoofing, phishing, packet sniffing, and call tampering</strong>.</li>
+</ul>
+
+<h2>2. Mobile Generations (3G, 4G, 5G) &amp; WiMAX</h2>
+<ul>
+  <li><strong>3G (UMTS/HSPA):</strong> Combined voice and mobile data over a single cellular network, catalyzing smartphones, e-governance, and e-learning.</li>
+  <li><strong>4G LTE vs. WiMAX:</strong> <em>LTE</em> offers higher bandwidth and smoother compatibility with existing cellular towers at higher cost, while <em>WiMAX (IEEE 802.16)</em> was designed for metropolitan broadband wireless access and cost-effective last-mile coverage.</li>
+  <li><strong>5G (3GPP New Radio - NR):</strong> Enables <strong>eMBB</strong> (Enhanced Mobile Broadband), <strong>uRLLC</strong> (Ultra-Reliable Low-Latency Communication for autonomous vehicles &amp; telesurgery), and <strong>mMTC</strong> (Massive Machine-Type Communication for IoT). Operates across <strong>FR1 (Sub-6 GHz)</strong> and <strong>FR2 (mmWave)</strong> bands.</li>
+</ul>
+
+<h2>3. Optical Fibre &amp; Light-Based Communication</h2>
+<p><strong>Optical Fibre</strong> transmits high-volume data as light pulses using <strong>Total Internal Reflection (TIR)</strong>, confining light inside ultra-pure glass/plastic cores even when cables bend—delivering minimal attenuation and immunity to electromagnetic interference.</p>
+<h3>Wi-Fi vs. Li-Fi (Light Fidelity)</h3>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Parameter</th>
+        <th>Wi-Fi (Radio Frequency)</th>
+        <th>Li-Fi (Visible Light Communication)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Spectrum</strong></td>
+        <td>2.4 GHz / 5 GHz / 6 GHz (Congested)</td>
+        <td>Visible Light (400–700 nm; 10,000x wider unregulated spectrum)</td>
+      </tr>
+      <tr>
+        <td><strong>Security</strong></td>
+        <td>Radio waves penetrate walls (interception risk)</td>
+        <td>Light cannot pass opaque walls (inherent physical security)</td>
+      </tr>
+      <tr>
+        <td><strong>Interference</strong></td>
+        <td>RF interference in aircraft, hospitals, defence</td>
+        <td>Zero electromagnetic interference (EMI)</td>
+      </tr>
+      <tr>
+        <td><strong>Limitation</strong></td>
+        <td>Spectrum congestion &amp; power consumption</td>
+        <td>Short-range, line-of-sight / requires LED lights on</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<blockquote><strong>Prelims Tip:</strong> Optical fibre works on <em>Total Internal Reflection (TIR)</em>, whereas Li-Fi modulates LED intensity at speeds imperceptible to the human eye.</blockquote>
+
+<h2>4. AI &amp; Quantum Computing Fundamentals</h2>
+<ul>
+  <li><strong>Artificial Intelligence (AI):</strong> Encompasses Machine Learning (ML), Deep Learning (neural networks), and Generative AI (LLMs/diffusion models) with applications in healthcare, agriculture, and governance.</li>
+  <li><strong>Quantum Computing:</strong> Uses <strong>Qubits</strong> leveraging <strong>Superposition</strong> (simultaneous 0 and 1 states) and <strong>Entanglement</strong> to solve optimization, cryptography, and molecular simulation problems exponentially faster than classical bits.</li>
+</ul>`,
+        currentAffairs: [
+          {
+            id: 'ca_1',
+            date: '2026-01-18',
+            tag: 'AI Governance',
+            headline: 'IndiaAI Mission & Indigenous Compute Infrastructure',
+            summary: 'Under the IndiaAI Mission (Rs 10,371.92 crore), MeitY is scaling a shared national GPU compute pool (10,000+ GPUs), building indigenous Large Multimodal Models (LMMs) for Indian languages, and operationalizing the IndiaAI Datasets Platform for startups and researchers.',
+            relevance: 'GS3 (Emerging Tech & Indigenization) and Mains questions on sovereign AI and digital public infrastructure.'
+          },
+          {
+            id: 'ca_2',
+            date: '2026-02-04',
+            tag: 'Quantum Tech',
+            headline: 'National Quantum Mission (NQM) Thematic Hubs',
+            summary: 'DST operationalized four Thematic Hubs (T-Hubs) at IISc Bengaluru, IIT Madras, IIT Bombay, and IIT Delhi focusing on Quantum Computing (50–1,000 physical qubits in 8 years), Quantum Communications (2,000 km satellite/fibre QKD), Quantum Sensing, and Quantum Materials.',
+            relevance: 'Prelims facts on QKD/qubits and GS3 Mains on strategic technological autonomy.'
+          },
+          {
+            id: 'ca_3',
+            date: '2026-02-15',
+            tag: 'Telecom & 6G',
+            headline: 'Bharat 6G Vision & Amended BharatNet Optical Ring',
+            summary: 'DoT is advancing the Bharat 6G Alliance to secure 10% of global 6G patents by 2030 (terahertz spectrum & AI-native networks) alongside Amended BharatNet upgrading rural broadband via fault-tolerant ring-topology optical fibre.',
+            relevance: 'Links static 5G/Optical Fibre (TIR) concepts with GS3 Infrastructure & GS2 E-Governance.'
+          }
+        ],
+        prelimsPyqs: [
+          {
+            id: 'pq_1',
+            year: '2016',
+            question: "With reference to 'Li-Fi', recently in the news, which of the following statements is/are correct?\n1. It uses light as the medium for high-speed data transmission.\n2. It is a wireless technology and is several times faster than 'Wi-Fi'.",
+            options: { A: '1 only', B: '2 only', C: 'Both 1 and 2', D: 'Neither 1 nor 2' },
+            answer: 'C',
+            explanation: 'Li-Fi (Light Fidelity) is a bidirectional, high-speed wireless communication technology using visible light (LEDs) instead of radio waves, achieving speeds several times faster than standard Wi-Fi under controlled conditions.'
+          },
+          {
+            id: 'pq_2',
+            year: '2020',
+            question: 'With reference to Visible Light Communication (VLC) technology, which of the following statements are correct?\n1. VLC uses electromagnetic spectrum wavelengths 375 to 780 nm.\n2. VLC is known as long-range optical wireless communication.\n3. VLC can transmit large amounts of data faster than Bluetooth.\n4. VLC has no electromagnetic interference.',
+            options: { A: '1, 2 and 3 only', B: '1, 2 and 4 only', C: '1, 3 and 4 only', D: '2, 3 and 4 only' },
+            answer: 'C',
+            explanation: 'Statement 2 is incorrect because VLC (Li-Fi) is a short-range optical wireless technology (cannot penetrate opaque walls). Statements 1, 3, and 4 are correct.'
+          },
+          {
+            id: 'pq_3',
+            year: '2022',
+            question: 'Which one of the following is the context in which the term "qubit" is mentioned?',
+            options: { A: 'Cloud Services', B: 'Quantum Computing', C: 'Visible Light Communication Technologies', D: 'Wireless Communication Technologies' },
+            answer: 'B',
+            explanation: 'A qubit (quantum bit) is the fundamental unit of quantum information in Quantum Computing, capable of existing in a superposition of 0 and 1 states.'
+          }
+        ],
+        mainsPyqs: [
+          {
+            id: 'mq_1',
+            year: '2022',
+            marks: '10 Marks / 150 Words',
+            question: "Discuss how 5G technology and Optical Fibre infrastructure can bridge India's urban-rural digital divide while addressing key cybersecurity challenges.",
+            points: '- **Introduction:** Define 5G (eMBB, uRLLC, mMTC) & link to India’s Digital Public Infrastructure (DPI).\n- **Bridging the Divide:** Telemedicine in remote PHCs, precision agriculture via IoT, EdTech via BharatNet FTTH.\n- **Bottlenecks:** Low tower fiberization (<40% vs >70% needed), RoW delays, rural device affordability.\n- **Cybersecurity:** Expanded IoT attack surface, VoIP spoofing, telecom supply-chain risks.\n- **Way Forward:** Amended BharatNet, Trusted Telecom Portal norms, indigenous Bharat 6G R&D.'
+          },
+          {
+            id: 'mq_2',
+            year: '2021',
+            marks: '15 Marks / 250 Words',
+            question: 'Compare Wi-Fi and Li-Fi technologies in terms of spectrum availability, security, and practical deployment. Can Li-Fi replace Wi-Fi in India’s smart cities?',
+            points: '- **Core Mechanism:** Radio Frequency (RF) vs Visible Light Communication (LED modulation).\n- **Comparison:** Congested RF vs 10,000x wider visible light; wall-penetrating vs room-confined security; RF interference vs zero EMI.\n- **Why Li-Fi Cannot Fully Replace Wi-Fi:** Requires line-of-sight/lights-on, blocked by walls/sunlight, limited mobility handoffs.\n- **Conclusion:** Hybrid complementary model—Li-Fi for hospitals, aircraft, defence; Wi-Fi/5G for wide-area mobility.'
+          }
+        ],
+        revisionHtml: '',
+        revisionSourceHash: '',
+        revisionIncludeImages: true
+      };
+    }
+
+    /* ========================================================================
+       3. STATE MANAGEMENT & PERSISTENCE
+       ======================================================================== */
+    const KEYS = {
+      SYLLABUS: 'upsc2027_syllabus_v1',
+      NOTES: 'upsc2027_notes_v1',
+      PROGRESS: 'upsc2027_progress_v1',
+      PREFS: 'upsc2027_prefs_v1',
+      GH: 'upsc2027_gh_v1'
+    };
+
+    let state = {
+      syllabus: [],
+      notes: {},
+      progress: {},
+      currentTopicId: null,
+      activeTab: 'static',  // 'static' | 'ca' | 'prelims' | 'mains' | 'revision'
+      isEditingStatic: false,
+      isEditingRevision: false,
+      searchQuery: '',
+      filterMode: 'all',    // 'all' | 'incomplete' | 'prelims'
+      sidebarOpenDesktop: true,
+      collapsedPapers: {},
+      collapsedSubjects: {},
+      prefs: { theme: 'light', fontSize: 16, lineHeight: 1.7, fontFamily: 'sans' },
+      gh: { owner: '', repo: '', branch: 'main', token: '', connected: false, shas: {} }
+    };
+
+    // Modal working state
+    let addModalContext = null;
+    let importState = { mode: 'append', sourceTab: 'file', parsedPayload: null };
+    let itemModalType = null;
+
+    function initApp() {
+      // 1. Load Preferences
+      try {
+        const p = JSON.parse(localStorage.getItem(KEYS.PREFS));
+        if (p) state.prefs = { ...state.prefs, ...p };
+      } catch (e) {}
+
+      // 2. Load Syllabus
+      try {
+        const s = JSON.parse(localStorage.getItem(KEYS.SYLLABUS));
+        state.syllabus = (Array.isArray(s) && s.length > 0) ? s : buildDefaultSyllabus();
+      } catch (e) {
+        state.syllabus = buildDefaultSyllabus();
+      }
+
+      // 3. Load Notes & Progress
+      try { state.notes = JSON.parse(localStorage.getItem(KEYS.NOTES)) || {}; } catch (e) { state.notes = {}; }
+      try { state.progress = JSON.parse(localStorage.getItem(KEYS.PROGRESS)) || {}; } catch (e) { state.progress = {}; }
+      try {
+        const g = JSON.parse(localStorage.getItem(KEYS.GH));
+        if (g) state.gh = { ...state.gh, ...g, shas: {} };
+      } catch (e) {}
+
+      // 4. Pre-populate "AI, Quantum, Nanotech, Defence & IPR" if empty
+      const starterTopic = findTopicByTitle('AI, Quantum, Nanotech, Defence & IPR');
+      if (starterTopic && !state.notes[starterTopic.topic.id]) {
+        const starter = getStarterNoteContent();
+        state.notes[starterTopic.topic.id] = starter;
+        starter.revisionHtml = synthesizeRevisionNotes(starterTopic.topic, starter);
+        starter.revisionSourceHash = computeSourceHash(starter);
+        saveLocal();
+      }
+
+      state.currentTopicId = starterTopic ? starterTopic.topic.id : getFirstTopicId();
+
+      // Collapse all papers except the active one for clean initial view
+      const activeLoc = findTopicById(state.currentTopicId);
+      state.syllabus.forEach(p => {
+        if (!activeLoc || p.id !== activeLoc.paper.id) state.collapsedPapers[p.id] = true;
+      });
+
+      applyPrefs();
+      updateSyncUI();
+      updateFilterUI();
+      renderSidebar();
+      renderTopicPage();
+      setupDragDropImport();
+
+      // Auto-pull latest from GitHub on open when connected
+      if (state.gh.connected && state.gh.owner && state.gh.repo && state.gh.token) {
+        syncNowFromGitHub(true);
+      }
+
+      // Close reading popover & export menus on outside click
+      document.addEventListener('click', e => {
+        const menu = document.getElementById('reading-menu');
+        if (!menu.classList.contains('hidden') && !e.target.closest('#reading-menu') && !e.target.closest('[onclick="toggleReadingMenu()"]')) {
+          menu.classList.add('hidden');
+        }
+        document.querySelectorAll('.export-dropdown-menu').forEach(dd => {
+          if (!dd.classList.contains('hidden') && !e.target.closest('.export-dropdown-wrap')) {
+            dd.classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    function saveLocal() {
+      localStorage.setItem(KEYS.SYLLABUS, JSON.stringify(state.syllabus));
+      localStorage.setItem(KEYS.NOTES, JSON.stringify(state.notes));
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+    }
+
+    function ensureNoteObj(topicId) {
+      if (!state.notes[topicId]) {
+        state.notes[topicId] = {
+          staticHtml: '',
+          currentAffairs: [],
+          prelimsPyqs: [],
+          mainsPyqs: [],
+          revisionHtml: '',
+          revisionSourceHash: '',
+          revisionIncludeImages: true
+        };
+      }
+      if (typeof state.notes[topicId].revisionHtml === 'undefined') state.notes[topicId].revisionHtml = '';
+      if (typeof state.notes[topicId].revisionSourceHash === 'undefined') state.notes[topicId].revisionSourceHash = '';
+      if (typeof state.notes[topicId].revisionIncludeImages === 'undefined') state.notes[topicId].revisionIncludeImages = true;
+      return state.notes[topicId];
+    }
+
+    function findTopicById(topicId) {
+      for (const paper of state.syllabus) {
+        for (const subject of paper.subjects) {
+          for (const topic of subject.topics) {
+            if (topic.id === topicId) return { paper, subject, topic };
+          }
+        }
+      }
+      return null;
+    }
+
+    function findTopicByTitle(title) {
+      for (const paper of state.syllabus) {
+        for (const subject of paper.subjects) {
+          for (const topic of subject.topics) {
+            if (topic.title === title) return { paper, subject, topic };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getFirstTopicId() {
+      for (const p of state.syllabus) {
+        for (const s of p.subjects) {
+          if (s.topics.length > 0) return s.topics[0].id;
+        }
+      }
+      return null;
+    }
+
+    /* ========================================================================
+       4. READING & SIDEBAR CONTROLS
+       ======================================================================== */
+    function applyPrefs() {
+      document.documentElement.setAttribute('data-theme', state.prefs.theme);
+      document.documentElement.style.setProperty('--reader-font-size', state.prefs.fontSize + 'px');
+      document.documentElement.style.setProperty('--reader-line-height', state.prefs.lineHeight);
+      document.documentElement.style.setProperty(
+        '--reader-font-family',
+        state.prefs.fontFamily === 'serif' ? "'Lora', Georgia, serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+      );
+
+      document.getElementById('font-size-val').textContent = state.prefs.fontSize + 'px';
+      document.getElementById('font-size-slider').value = state.prefs.fontSize;
+      document.getElementById('line-height-val').textContent = state.prefs.lineHeight;
+      document.getElementById('line-height-slider').value = state.prefs.lineHeight;
+
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        b.style.outline = b.dataset.themeBtn === state.prefs.theme ? '2px solid var(--accent)' : 'none';
+      });
+      document.getElementById('font-sans-btn').style.borderColor = state.prefs.fontFamily === 'sans' ? 'var(--accent)' : 'var(--border-color)';
+      document.getElementById('font-serif-btn').style.borderColor = state.prefs.fontFamily === 'serif' ? 'var(--accent)' : 'var(--border-color)';
+
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    }
+
+    function toggleReadingMenu() { document.getElementById('reading-menu').classList.toggle('hidden'); }
+    function setTheme(t) { state.prefs.theme = t; applyPrefs(); }
+    function setFontSize(v) { state.prefs.fontSize = Number(v); applyPrefs(); }
+    function setLineHeight(v) { state.prefs.lineHeight = Number(v); applyPrefs(); }
+    function setFontFamily(f) { state.prefs.fontFamily = f; applyPrefs(); }
+
+    function toggleSidebar(forceMobile) {
+      const sb = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const label = document.getElementById('menu-toggle-label');
+      const isMobile = window.innerWidth < 1024;
+
+      if (isMobile) {
+        const open = typeof forceMobile === 'boolean' ? forceMobile : !sb.classList.contains('mobile-open');
+        sb.classList.toggle('mobile-open', open);
+        backdrop.classList.toggle('hidden', !open);
+      } else {
+        state.sidebarOpenDesktop = !state.sidebarOpenDesktop;
+        sb.classList.toggle('collapsed', !state.sidebarOpenDesktop);
+        label.textContent = state.sidebarOpenDesktop ? 'Hide Menu' : 'Show Menu';
+      }
+    }
+
+    /* ========================================================================
+       5. SIDEBAR RENDERING (7 Papers -> 38 Subjects -> 166 Subtopics + Search/Filter)
+       ======================================================================== */
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('global-search').value = val;
+      const ms = document.getElementById('mobile-search');
+      if (ms) ms.value = val;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
+      renderSidebar();
+    }
+
+    function clearSearch() { handleSearch(''); }
+
+    function setFilter(mode) {
+      state.filterMode = mode;
+      updateFilterUI();
+      renderSidebar();
+    }
+
+    function updateFilterUI() {
+      ['all', 'incomplete', 'prelims'].forEach(m => {
+        const btn = document.getElementById('filter-' + m);
+        const active = state.filterMode === m;
+        btn.style.backgroundColor = active ? 'var(--bg-accent-soft)' : 'var(--bg-surface)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+        btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+      });
+    }
+
+    function matchesTopicFilter(topic, paperName, subjectName) {
+      if (state.filterMode === 'incomplete' && state.progress[topic.id]) return false;
+      if (state.filterMode === 'prelims' && !/prelims/i.test(topic.examFocus)) return false;
+
+      if (state.searchQuery) {
+        const note = state.notes[topic.id];
+        const noteText = note
+          ? (
+              (note.staticHtml || '') + ' ' +
+              (note.revisionHtml || '') + ' ' +
+              (note.currentAffairs || []).map(c => c.headline + ' ' + c.summary).join(' ') + ' ' +
+              (note.prelimsPyqs || []).map(p => p.question + ' ' + p.explanation).join(' ') + ' ' +
+              (note.mainsPyqs || []).map(m => m.question + ' ' + m.points).join(' ')
+            )
+          : '';
+        const hay = `${paperName} ${subjectName} ${topic.unit} ${topic.title} ${topic.breakdown} ${topic.reference} ${noteText}`.toLowerCase();
+        if (!hay.includes(state.searchQuery)) return false;
+      }
+      return true;
+    }
+
+    function renderSidebar() {
+      const treeEl = document.getElementById('syllabus-tree');
+      let totalTopics = 0;
+      let totalCompleted = 0;
+
+      state.syllabus.forEach(p => p.subjects.forEach(s => s.topics.forEach(t => {
+        totalTopics++;
+        if (state.progress[t.id]) totalCompleted++;
+      })));
+
+      const pct = totalTopics ? Math.round((totalCompleted / totalTopics) * 100) : 0;
+      document.getElementById('overall-progress-text').textContent = `${totalCompleted} / ${totalTopics} (${pct}%)`;
+      document.getElementById('overall-progress-bar').style.width = pct + '%';
+
+      let html = '';
+      state.syllabus.forEach(paper => {
+        let pTotal = 0, pDone = 0, pVisible = 0;
+        const subjectsHtml = [];
+
+        paper.subjects.forEach(subj => {
+          const visibleTopics = subj.topics.filter(t => {
+            pTotal++;
+            if (state.progress[t.id]) pDone++;
+            return matchesTopicFilter(t, paper.name, subj.name);
+          });
+          pVisible += visibleTopics.length;
+          if ((state.searchQuery || state.filterMode !== 'all') && visibleTopics.length === 0) return;
+
+          const sCollapsed = !state.searchQuery && state.collapsedSubjects[subj.id];
+          let topicsHtml = '';
+          if (!sCollapsed) {
+            visibleTopics.forEach(t => {
+              const isActive = t.id === state.currentTopicId;
+              const isDone = !!state.progress[t.id];
+              const focusColor = /prelims heavy/i.test(t.examFocus)
+                ? 'var(--warning)'
+                : /prelims \+ mains/i.test(t.examFocus)
+                  ? 'var(--info)'
+                  : 'var(--text-muted)';
+
+              topicsHtml += `
+                <div class="tree-row flex items-center justify-between gap-1 rounded-lg px-2 py-1.5 transition-all ${isActive ? 'font-semibold' : ''}"
+                     style="${isActive ? 'background-color: var(--bg-accent-soft); color: var(--accent);' : 'color: var(--text-secondary);'}">
+                  <button onclick="selectTopic('${t.id}')" class="flex-1 flex items-center gap-1.5 text-left text-xs min-w-0">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${focusColor};" title="${escapeHtml(t.examFocus)}"></span>
+                    <span class="truncate">${escapeHtml(t.title)}</span>
+                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${isDone ? `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style="background-color: var(--success-soft); color: var(--success);" title="Completed">✓</span>` : ''}
+                    <button onclick="promptDelete('topic', '${paper.id}', '${subj.id}', '${t.id}', '${escapeJs(t.title)}')" class="row-actions p-0.5 rounded hover:text-red-500 t-text-muted text-[11px]" title="Delete Topic">🗑</button>
+                  </div>
+                </div>
+              `;
+            });
+          }
+
+          subjectsHtml.push(`
+            <div class="pl-1.5">
+              <div class="tree-row flex items-center justify-between gap-1 px-1.5 py-1 rounded-md hover:opacity-90">
+                <button onclick="toggleSubject('${subj.id}')" class="flex-1 flex items-center gap-1.5 text-left text-xs font-semibold t-text-primary min-w-0">
+                  <span class="text-[9px] t-text-muted transition-transform ${sCollapsed ? '' : 'rotate-90'}">▶</span>
+                  <span class="truncate">${escapeHtml(subj.name)}</span>
+                  <span class="text-[10px] font-normal t-text-muted">(${visibleTopics.length})</span>
+                </button>
+                <div class="row-actions flex items-center gap-1 shrink-0">
+                  <button onclick="openAddModal('topic', '${paper.id}', '${subj.id}')" class="px-1 rounded text-xs font-bold hover:opacity-80" style="color: var(--accent);" title="Add Subtopic">+</button>
+                  <button onclick="promptDelete('subject', '${paper.id}', '${subj.id}', '', '${escapeJs(subj.name)}')" class="px-0.5 rounded text-[11px] t-text-muted hover:text-red-500" title="Delete Subject">🗑</button>
+                </div>
+              </div>
+              ${!sCollapsed ? `<div class="pl-3 mt-0.5 space-y-0.5">${topicsHtml || '<p class="text-[11px] t-text-muted italic pl-2 py-0.5">No topics</p>'}</div>` : ''}
+            </div>
+          `);
+        });
+
+        if ((state.searchQuery || state.filterMode !== 'all') && pVisible === 0) return;
+
+        const pCollapsed = !state.searchQuery && state.collapsedPapers[paper.id];
+        const pPct = pTotal ? Math.round((pDone / pTotal) * 100) : 0;
+
+        html += `
+          <div class="rounded-xl border t-border t-bg-surface/60 p-1.5">
+            <div class="tree-row flex items-center justify-between gap-1 px-1.5 py-1">
+              <button onclick="togglePaper('${paper.id}')" class="flex-1 flex items-center gap-1.5 text-left min-w-0">
+                <span class="text-[10px] t-text-muted transition-transform ${pCollapsed ? '' : 'rotate-90'}">▶</span>
+                <span class="text-xs font-bold t-text-primary truncate">${escapeHtml(paper.name)}</span>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] font-mono t-text-muted">${pDone}/${pTotal}</span>
+                <button onclick="openAddModal('subject', '${paper.id}')" class="row-actions px-1 rounded text-xs font-bold" style="color: var(--accent);" title="Add Subject">+</button>
+                <button onclick="promptDelete('paper', '${paper.id}', '', '', '${escapeJs(paper.name)}')" class="row-actions px-0.5 rounded text-[11px] t-text-muted hover:text-red-500" title="Delete Paper">🗑</button>
+              </div>
+            </div>
+            <div class="px-1.5 pb-1">
+              <div class="w-full h-1 rounded-full t-bg-subtle overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width: ${pPct}%; background-color: var(--accent);"></div>
+              </div>
+            </div>
+            ${!pCollapsed ? `<div class="mt-1 space-y-1">${subjectsHtml.join('') || '<p class="text-[11px] t-text-muted italic pl-3 py-1">No subjects yet</p>'}</div>` : ''}
+          </div>
+        `;
+      });
+
+      treeEl.innerHTML = html || `<div class="p-6 text-center text-xs t-text-muted">No matching topics found.</div>`;
+    }
+
+    function togglePaper(id) { state.collapsedPapers[id] = !state.collapsedPapers[id]; renderSidebar(); }
+    function toggleSubject(id) { state.collapsedSubjects[id] = !state.collapsedSubjects[id]; renderSidebar(); }
+
+    function selectTopic(topicId) {
+      state.currentTopicId = topicId;
+      state.isEditingStatic = false;
+      state.isEditingRevision = false;
+      renderSidebar();
+      renderTopicPage();
+      document.getElementById('reader-pane').scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    /* ========================================================================
+       6. TOPIC PAGE & STICKY 5-TAB INTERFACE (Separate Navigable Sections)
+       ======================================================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.isEditingStatic = false;
+      state.isEditingRevision = false;
+      renderTopicPage();
+    }
+
+    function computeSourceHash(note) {
+      const str = JSON.stringify({
+        s: note.staticHtml || '',
+        c: note.currentAffairs || [],
+        p: note.prelimsPyqs || [],
+        m: note.mainsPyqs || [],
+        i: !!note.revisionIncludeImages
+      });
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function isRevisionStale(note) {
+      const hasAnySource = Boolean(
+        (note.staticHtml && note.staticHtml.trim()) ||
+        (note.currentAffairs && note.currentAffairs.length) ||
+        (note.prelimsPyqs && note.prelimsPyqs.length) ||
+        (note.mainsPyqs && note.mainsPyqs.length)
+      );
+      if (!hasAnySource) return false;
+      return !note.revisionHtml || note.revisionSourceHash !== computeSourceHash(note);
+    }
+
+    function renderTopicPage() {
+      const mount = document.getElementById('topic-mount');
+      const loc = findTopicById(state.currentTopicId);
+      if (!loc) {
+        mount.innerHTML = `<div class="p-12 text-center text-sm t-text-muted">Select a topic from the syllabus menu to begin.</div>`;
+        return;
+      }
+
+      const { paper, subject, topic } = loc;
+      const note = ensureNoteObj(topic.id);
+      const isDone = !!state.progress[topic.id];
+
+      const focusStyle = /prelims heavy/i.test(topic.examFocus)
+        ? 'background-color: var(--warning-soft); color: var(--warning);'
+        : /prelims \+ mains/i.test(topic.examFocus)
+          ? 'background-color: var(--info-soft); color: var(--info);'
+          : 'background-color: var(--bg-subtle); color: var(--text-secondary);';
+
+      let html = `
+        <!-- TOPIC HEADER -->
+        <div class="px-4 sm:px-8 pt-6 pb-5 border-b t-border">
+          <div class="reader-wrapper space-y-3">
+            <!-- Breadcrumb + Completion Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs t-text-muted">
+                <span class="font-semibold" style="color: var(--accent);">${escapeHtml(paper.name)}</span>
+                <span>›</span>
+                <span>${escapeHtml(subject.name)}</span>
+                <span>›</span>
+                <span>${escapeHtml(topic.unit)}</span>
+              </div>
+              <button
+                onclick="toggleTopicCompletion()"
+                class="no-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all"
+                style="${isDone
+                  ? 'background-color: var(--success-soft); border-color: var(--success); color: var(--success);'
+                  : 'background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-secondary);'}"
+              >
+                <span>${isDone ? '✓ Completed' : '○ Mark Complete'}</span>
+              </button>
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight t-text-primary leading-tight">${escapeHtml(topic.title)}</h1>
+
+            <!-- Metadata Badges: Exam Focus + Reference Material -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg font-semibold" style="${focusStyle}">${escapeHtml(topic.examFocus)}</span>
+              ${topic.reference ? `<span class="px-2.5 py-1 rounded-lg border t-border t-bg-surface t-text-secondary">📚 ${escapeHtml(topic.reference)}</span>` : ''}
+            </div>
+
+            <!-- Detailed Subtopic Breakdown Callout -->
+            ${topic.breakdown ? `
+              <div class="p-3.5 rounded-xl border t-border t-bg-subtle text-xs sm:text-sm t-text-secondary leading-relaxed">
+                <span class="font-semibold t-text-primary">Syllabus Scope:</span> ${escapeHtml(topic.breakdown)}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- STICKY SECONDARY TAB BAR (5 Separate Navigable Sections) -->
+        <div class="sticky-tabs px-4 sm:px-8">
+          <div class="reader-wrapper flex items-center gap-1 overflow-x-auto">
+            <button onclick="switchTab('static')" class="tab-btn ${state.activeTab === 'static' ? 'active' : ''}">
+              <span>Static Notes</span>
+            </button>
+            <button onclick="switchTab('ca')" class="tab-btn ${state.activeTab === 'ca' ? 'active' : ''}">
+              <span>Current Affairs</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] t-bg-subtle t-text-secondary">${note.currentAffairs.length}</span>
+            </button>
+            <button onclick="switchTab('prelims')" class="tab-btn ${state.activeTab === 'prelims' ? 'active' : ''}">
+              <span>Prelims PYQs</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] t-bg-subtle t-text-secondary">${note.prelimsPyqs.length}</span>
+            </button>
+            <button onclick="switchTab('mains')" class="tab-btn ${state.activeTab === 'mains' ? 'active' : ''}">
+              <span>Mains PYQs</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] t-bg-subtle t-text-secondary">${note.mainsPyqs.length}</span>
+            </button>
+            <button onclick="switchTab('revision')" class="tab-btn ${state.activeTab === 'revision' ? 'active' : ''}">
+              <span>Revision Notes</span>
+              ${isRevisionStale(note) ? `<span class="w-2 h-2 rounded-full bg-amber-500" title="Updates available — click to refresh 1-pager"></span>` : ''}
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVE TAB BODY -->
+        <div class="px-4 sm:px-8 pt-6">
+          <div class="reader-wrapper space-y-8">
+            ${renderActiveTabBody(topic, note)}
+
+            <!-- Bottom Completion Footer -->
+            <div class="no-print pt-6 border-t t-border flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs t-text-muted">Finished revising <strong>${escapeHtml(topic.title)}</strong>?</span>
+              <button
+                onclick="toggleTopicCompletion()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border transition-all"
+                style="${isDone
+                  ? 'background-color: var(--success-soft); border-color: var(--success); color: var(--success);'
+                  : 'background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-secondary);'}"
+              >
+                <span>${isDone ? '✓ Completed' : '○ Mark Complete'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      mount.innerHTML = html;
+
+      // Bind image paste in static editor if open
+      const ed = document.getElementById('static-editor-textarea');
+      if (ed) ed.addEventListener('paste', handleStaticEditorPaste);
+    }
+
+    function renderActiveTabBody(topic, note) {
+      if (state.activeTab === 'static') return renderStaticTab(topic, note);
+      if (state.activeTab === 'ca') return renderCATab(topic, note);
+      if (state.activeTab === 'prelims') return renderPrelimsTab(topic, note);
+      if (state.activeTab === 'mains') return renderMainsTab(topic, note);
+      if (state.activeTab === 'revision') return renderRevisionTab(topic, note);
+      return '';
+    }
+
+    /* Reusable Per-Section Export Dropdown */
+    function renderExportDropdown(tabKey) {
+      return `
+        <div class="export-dropdown-wrap relative inline-block">
+          <button onclick="toggleExportMenu('${tabKey}')" class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85 inline-flex items-center gap-1">
+            <span>📤 Export</span>
+            <span class="text-[10px] t-text-muted">▾</span>
+          </button>
+          <div id="export-menu-${tabKey}" class="export-dropdown-menu hidden absolute right-0 mt-1.5 w-48 rounded-xl border t-border t-bg-surface shadow-xl z-40 py-1.5 text-left">
+            <button onclick="exportSectionPrint('${tabKey}')" class="w-full px-3.5 py-2 text-xs t-text-primary hover:opacity-80 flex items-center gap-2 text-left">
+              <span>🖨</span><span>Save as PDF / Print</span>
+            </button>
+            <button onclick="exportSectionMarkdown('${tabKey}')" class="w-full px-3.5 py-2 text-xs t-text-primary hover:opacity-80 flex items-center gap-2 text-left">
+              <span>📝</span><span>Download Markdown (.md)</span>
+            </button>
+            <button onclick="exportSectionWord('${tabKey}')" class="w-full px-3.5 py-2 text-xs t-text-primary hover:opacity-80 flex items-center gap-2 text-left">
+              <span>📄</span><span>Download Word (.doc)</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleExportMenu(tabKey) {
+      const target = document.getElementById('export-menu-' + tabKey);
+      const wasHidden = target.classList.contains('hidden');
+      document.querySelectorAll('.export-dropdown-menu').forEach(el => el.classList.add('hidden'));
+      if (wasHidden) target.classList.remove('hidden');
+    }
+
+    /* --- TAB 1: STATIC NOTES --- */
+    function renderStaticTab(topic, note) {
+      if (state.isEditingStatic) {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary cursor-pointer hover:opacity-85">
+                  + Insert Image
+                  <input type="file" accept="image/*" class="hidden" onchange="handleStaticImageUpload(event)" />
+                </label>
+                <span class="text-xs t-text-muted hidden sm:inline">Supports HTML / Markdown &amp; Ctrl+V image paste</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="state.isEditingStatic=false; renderTopicPage();" class="px-3 py-1.5 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+                <button onclick="saveStaticNotes()" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--success);">Save Notes</button>
+              </div>
+            </div>
+            <textarea id="static-editor-textarea" rows="18" class="w-full p-4 rounded-xl border t-border t-bg-surface t-text-primary font-mono text-sm leading-relaxed focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);">${escapeHtml(note.staticHtml)}</textarea>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="state.isEditingStatic=true; renderTopicPage();" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">✎ Edit Note</button>
+              <button onclick="openQuickImport('static')" class="px-3.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">⚡ Quick Import (.docx / .pdf / Paste)</button>
+            </div>
+            ${renderExportDropdown('static')}
+          </div>
+
+          ${note.staticHtml && note.staticHtml.trim()
+            ? `<div class="prose-content">${note.staticHtml}</div>`
+            : `<div class="study-card p-8 text-center space-y-3">
+                 <p class="text-sm font-semibold t-text-primary">No static notes added for this topic yet.</p>
+                 <p class="text-xs t-text-muted">Click <strong>Edit Note</strong> to write, or use <strong>Quick Import</strong> to pull in a .docx, .pdf, or Gemini/NotebookLM summary.</p>
+               </div>`
+          }
+        </div>
+      `;
+    }
+
+    /* --- TAB 2: CURRENT AFFAIRS --- */
+    function renderCATab(topic, note) {
+      const cards = note.currentAffairs.map((ca, idx) => `
+        <div class="study-card overflow-hidden">
+          <div class="flex items-start justify-between gap-2 p-4">
+            <button onclick="toggleAccordion('ca-body-${idx}')" class="flex-1 text-left space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-md" style="background-color: var(--bg-accent-soft); color: var(--accent);">${escapeHtml(ca.tag || 'Current Affairs')}</span>
+                ${ca.date ? `<span class="t-text-muted">${escapeHtml(ca.date)}</span>` : ''}
+              </div>
+              <h3 class="font-semibold text-base t-text-primary leading-snug">${escapeHtml(ca.headline)}</h3>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="deleteTabItem('ca', ${idx})" class="p-1 text-xs t-text-muted hover:text-red-500" title="Remove">🗑</button>
+              <button onclick="toggleAccordion('ca-body-${idx}')" id="ca-body-${idx}-icon" class="p-1 text-xs t-text-muted transition-transform">▼</button>
+            </div>
+          </div>
+          <div id="ca-body-${idx}" class="hidden px-4 pb-4 pt-2 border-t t-border space-y-3">
+            <div class="prose-content text-sm">${renderMdSafe(ca.summary)}</div>
+            ${ca.relevance ? `<div class="p-3 rounded-lg text-xs" style="background-color: var(--warning-soft);"><strong style="color: var(--warning);">UPSC Relevance:</strong> ${escapeHtml(ca.relevance)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openItemModal('ca')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">+ Add Current Affair</button>
+              <button onclick="openQuickImport('ca')" class="px-3.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">⚡ Quick Import</button>
+            </div>
+            ${renderExportDropdown('ca')}
+          </div>
+          ${cards || `<div class="study-card p-8 text-center text-xs t-text-muted">No current affairs linked yet. Click <strong>+ Add Current Affair</strong> or <strong>Quick Import</strong>.</div>`}
+        </div>
+      `;
+    }
+
+    /* --- TAB 3: PRELIMS PYQs (INTERACTIVE ACTIVE RECALL) --- */
+    function renderPrelimsTab(topic, note) {
+      const cards = note.prelimsPyqs.map((pq, idx) => {
+        const qId = `pq-card-${idx}`;
+        return `
+          <div class="study-card p-5 space-y-4" id="${qId}" data-answer="${escapeHtml(pq.answer)}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-md t-bg-subtle t-text-secondary">UPSC Prelims ${escapeHtml(pq.year || 'PYQ')}</span>
+              <div class="flex items-center gap-3">
+                <button onclick="revealPrelims('${qId}')" class="text-xs font-semibold hover:underline" style="color: var(--accent);">Reveal Answer</button>
+                <button onclick="resetPrelims('${qId}')" class="text-xs t-text-muted hover:underline">Reset</button>
+                <button onclick="deleteTabItem('prelims', ${idx})" class="text-xs t-text-muted hover:text-red-500" title="Remove">🗑</button>
+              </div>
+            </div>
+            <div class="prose-content text-sm font-medium">${renderMdSafe(pq.question)}</div>
+            <div class="grid grid-cols-1 gap-2">
+              ${['A', 'B', 'C', 'D'].map(opt => pq.options && pq.options[opt] ? `
+                <button onclick="pickPrelimsOption('${qId}', '${opt}')" class="pyq-option text-sm" data-opt="${opt}">
+                  <span class="w-6 h-6 rounded-md t-bg-subtle font-bold text-xs flex items-center justify-center shrink-0">${opt}</span>
+                  <span class="t-text-primary">${escapeHtml(pq.options[opt])}</span>
+                </button>
+              ` : '').join('')}
+            </div>
+            <div id="${qId}-exp" class="hidden p-4 rounded-xl border text-sm space-y-1.5" style="background-color: var(--success-soft); border-color: var(--success);">
+              <p class="font-bold" style="color: var(--success);">Correct Answer: Option ${escapeHtml(pq.answer)}</p>
+              <div class="prose-content text-sm">${renderMdSafe(pq.explanation)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openItemModal('prelims')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">+ Add Prelims PYQ</button>
+              <button onclick="openQuickImport('prelims')" class="px-3.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">⚡ Quick Import</button>
+            </div>
+            ${renderExportDropdown('prelims')}
+          </div>
+          ${cards || `<div class="study-card p-8 text-center text-xs t-text-muted">No Prelims PYQs added yet. Click <strong>+ Add Prelims PYQ</strong> or <strong>Quick Import</strong>.</div>`}
+        </div>
+      `;
+    }
+
+    /* --- TAB 4: MAINS PYQs (COLLAPSIBLE ANSWER STRUCTURE) --- */
+    function renderMainsTab(topic, note) {
+      const cards = note.mainsPyqs.map((mq, idx) => `
+        <div class="study-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-md t-bg-subtle t-text-secondary">UPSC Mains ${escapeHtml(mq.year || 'PYQ')}</span>
+              ${mq.marks ? `<span class="t-text-muted">${escapeHtml(mq.marks)}</span>` : ''}
+            </div>
+            <button onclick="deleteTabItem('mains', ${idx})" class="text-xs t-text-muted hover:text-red-500" title="Remove">🗑</button>
+          </div>
+          <p class="text-base font-semibold t-text-primary leading-relaxed">${escapeHtml(mq.question)}</p>
+          <div>
+            <button onclick="toggleAccordion('mq-body-${idx}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border t-border t-bg-app t-text-secondary hover:opacity-85">
+              <span>Key Points / Answer Structure</span>
+              <span id="mq-body-${idx}-icon" class="text-[10px] transition-transform">▼</span>
+            </button>
+            <div id="mq-body-${idx}" class="hidden mt-3 p-4 rounded-xl border t-border t-bg-app prose-content text-sm">
+              ${renderMdSafe(mq.points)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openItemModal('mains')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">+ Add Mains PYQ</button>
+              <button onclick="openQuickImport('mains')" class="px-3.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">⚡ Quick Import</button>
+            </div>
+            ${renderExportDropdown('mains')}
+          </div>
+          ${cards || `<div class="study-card p-8 text-center text-xs t-text-muted">No Mains PYQs added yet. Click <strong>+ Add Mains PYQ</strong> or <strong>Quick Import</strong>.</div>`}
+        </div>
+      `;
+    }
+
+    /* --- TAB 5: REVISION NOTES (AUTO 1-PAGER INSTANT SYNTHESIZER) --- */
+    function renderRevisionTab(topic, note) {
+      if (state.isEditingRevision) {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold t-text-secondary">Editing 1-Pager Revision Notes (HTML / Markdown)</span>
+              <div class="flex items-center gap-2">
+                <button onclick="state.isEditingRevision=false; renderTopicPage();" class="px-3 py-1.5 rounded-lg border t-border text-xs font-medium t-text-secondary">Cancel</button>
+                <button onclick="saveRevisionNotes()" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--success);">Save 1-Pager</button>
+              </div>
+            </div>
+            <textarea id="revision-editor-textarea" rows="18" class="w-full p-4 rounded-xl border t-border t-bg-surface t-text-primary font-mono text-sm leading-relaxed focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);">${escapeHtml(note.revisionHtml)}</textarea>
+          </div>
+        `;
+      }
+
+      const stale = isRevisionStale(note);
+      return `
+        <div class="space-y-5">
+          <!-- Revision Toolbar -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="refreshRevisionNotes()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">⚡ ${note.revisionHtml ? 'Refresh 1-Pager' : 'Generate 1-Pager'}</button>
+              <button onclick="state.isEditingRevision=true; renderTopicPage();" class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">✎ Edit</button>
+              <button onclick="openQuickImport('revision')" class="px-3 py-1.5 rounded-lg border t-border t-bg-surface text-xs font-semibold t-text-primary hover:opacity-85">⚡ Quick Import</button>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border t-border t-bg-surface text-xs t-text-secondary cursor-pointer">
+                <input type="checkbox" ${note.revisionIncludeImages ? 'checked' : ''} onchange="toggleRevisionImages(this.checked)" class="rounded accent-indigo-600" />
+                <span>Include Static Images</span>
+              </label>
+            </div>
+            ${renderExportDropdown('revision')}
+          </div>
+
+          <!-- Smart Freshness Banner -->
+          ${stale && note.revisionHtml ? `
+            <div class="no-print p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background-color: var(--warning-soft); border-color: var(--warning);">
+              <span class="font-medium" style="color: var(--warning);">Updates detected in Static Notes / Current Affairs / PYQs since last synthesis.</span>
+              <button onclick="refreshRevisionNotes()" class="px-3 py-1 rounded-lg font-semibold text-white" style="background-color: var(--warning);">Refresh Now</button>
+            </div>
+          ` : ''}
+
+          <!-- Synthesized 1-Pager Content -->
+          ${note.revisionHtml && note.revisionHtml.trim()
+            ? `<div class="prose-content">${note.revisionHtml}</div>`
+            : `<div class="study-card p-8 text-center space-y-3">
+                 <p class="text-sm font-semibold t-text-primary">No 1-Pager Revision Note generated yet.</p>
+                 <p class="text-xs t-text-muted">Click <strong>Generate 1-Pager</strong> to instantly synthesize your Static Notes, Current Affairs, Prelims PYQs, and Mains PYQs—complete with an auto-generated SVG concept map.</p>
+               </div>`
+          }
+        </div>
+      `;
+    }
+
+    function toggleRevisionImages(checked) {
+      const note = ensureNoteObj(state.currentTopicId);
+      note.revisionIncludeImages = checked;
+      refreshRevisionNotes();
+    }
+
+    function refreshRevisionNotes() {
+      const loc = findTopicById(state.currentTopicId);
+      if (!loc) return;
+      const note = ensureNoteObj(loc.topic.id);
+      note.revisionHtml = synthesizeRevisionNotes(loc.topic, note);
+      note.revisionSourceHash = computeSourceHash(note);
+      saveLocal();
+      renderTopicPage();
+      showToast('1-Pager Revision Notes synthesized ✓', 'success');
+      if (state.gh.connected) syncTopicNoteToGitHub(loc.topic.id);
+    }
+
+    function saveRevisionNotes() {
+      const val = document.getElementById('revision-editor-textarea').value;
+      const note = ensureNoteObj(state.currentTopicId);
+      note.revisionHtml = /<[a-z][\s\S]*>/i.test(val) ? val : renderMdSafe(val);
+      note.revisionSourceHash = computeSourceHash(note);
+      state.isEditingRevision = false;
+      saveLocal();
+      renderTopicPage();
+      showToast('Revision Notes saved ✓', 'success');
+      if (state.gh.connected) syncTopicNoteToGitHub(state.currentTopicId);
+    }
+
+    /* ========================================================================
+       INSTANT OFFLINE 1-PAGER SYNTHESIZER + THEME-AWARE SVG CONCEPT MAP
+       ======================================================================== */
+    function synthesizeRevisionNotes(topic, note) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<div>${note.staticHtml || ''}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+
+      const sections = [];
+      let currentSec = { title: 'Core Highlights', bullets: [] };
+      const staticImgs = [];
+      const staticTables = [];
+
+      if (root) {
+        root.querySelectorAll('img').forEach(img => staticImgs.push(img.outerHTML));
+        root.querySelectorAll('table').forEach(tbl => staticTables.push(`<div class="table-wrapper">${tbl.outerHTML}</div>`));
+
+        Array.from(root.children).forEach(el => {
+          const tag = el.tagName;
+          if (tag === 'H1' || tag === 'H2' || tag === 'H3') {
+            if (currentSec.bullets.length > 0) sections.push(currentSec);
+            currentSec = { title: el.textContent.trim(), bullets: [] };
+          } else if (tag === 'UL' || tag === 'OL') {
+            el.querySelectorAll('li').forEach(li => {
+              const txt = li.textContent.trim();
+              if (txt && currentSec.bullets.length < 4) currentSec.bullets.push(truncateStr(txt, 175));
+            });
+          } else if (tag === 'P' || tag === 'BLOCKQUOTE') {
+            const txt = el.textContent.trim();
+            if (txt && currentSec.bullets.length < 3) currentSec.bullets.push(truncateStr(txt, 185));
+          }
+        });
+        if (currentSec.bullets.length > 0) sections.push(currentSec);
+      }
+
+      const conceptSvg = buildConceptMapSvg(topic.title, sections);
+
+      const staticCruxHtml = sections.length
+        ? sections.map(sec => `
+            <div class="mb-3 last:mb-0">
+              <h4 class="font-bold text-sm m-0 mb-1" style="color: var(--text-primary);">${escapeHtml(sec.title)}</h4>
+              <ul class="m-0 pl-4 space-y-1 text-sm">
+                ${sec.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')
+        : `<p class="text-xs t-text-muted m-0">Add Static Notes to populate the core crux.</p>`;
+
+      const caHtml = (note.currentAffairs && note.currentAffairs.length)
+        ? `<ul class="m-0 pl-4 space-y-2 text-sm">` + note.currentAffairs.map(ca => `
+            <li>
+              <strong>${escapeHtml(ca.headline)}</strong>
+              ${ca.date ? `<span class="text-xs t-text-muted"> (${escapeHtml(ca.date)})</span>` : ''}:
+              ${escapeHtml(truncateStr(ca.relevance || ca.summary, 160))}
+            </li>
+          `).join('') + `</ul>`
+        : `<p class="text-xs t-text-muted m-0">No Current Affairs linked yet.</p>`;
+
+      const prelimsHtml = (note.prelimsPyqs && note.prelimsPyqs.length)
+        ? `<ul class="m-0 pl-4 space-y-2 text-sm">` + note.prelimsPyqs.map(pq => {
+            const ansText = (pq.options && pq.options[pq.answer]) ? `${pq.answer} (${pq.options[pq.answer]})` : pq.answer;
+            return `
+              <li>
+                <strong>[${escapeHtml(pq.year || 'PYQ')}]</strong>
+                ${escapeHtml(truncateStr(pq.question.split('\n')[0], 110))}
+                → <strong style="color: var(--success);">Ans: ${escapeHtml(ansText)}</strong>.
+                <span class="t-text-secondary">${escapeHtml(truncateStr(pq.explanation, 150))}</span>
+              </li>
+            `;
+          }).join('') + `</ul>`
+        : `<p class="text-xs t-text-muted m-0">No Prelims PYQs added yet.</p>`;
+
+      const mainsHtml = (note.mainsPyqs && note.mainsPyqs.length)
+        ? `<ul class="m-0 pl-4 space-y-2 text-sm">` + note.mainsPyqs.map(mq => {
+            const pts = (mq.points || '').split('\n').filter(Boolean).slice(0, 3).map(l => l.replace(/^[-*]\s*/, '')).join(' • ');
+            return `
+              <li>
+                <strong>[${escapeHtml(mq.year || 'PYQ')}]</strong> ${escapeHtml(truncateStr(mq.question, 130))}
+                ${pts ? `<div class="text-xs t-text-secondary mt-0.5">${renderMdSafe(pts)}</div>` : ''}
+              </li>
+            `;
+          }).join('') + `</ul>`
+        : `<p class="text-xs t-text-muted m-0">No Mains PYQs added yet.</p>`;
+
+      const visualsHtml = (note.revisionIncludeImages && staticImgs.length)
+        ? `<div class="rev-card"><div class="rev-card-title">🖼 Carried-Over Diagrams</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${staticImgs.join('')}</div></div>`
+        : '';
+
+      const tableHtml = staticTables.length
+        ? `<div class="rev-card"><div class="rev-card-title">📊 Quick Comparison Table</div>${staticTables[0]}</div>`
+        : '';
+
+      return `
+        <div class="space-y-4">
+          <div class="rev-card">
+            <div class="rev-card-title">🗺 Visual Concept Map (Auto-Generated)</div>
+            <div class="concept-map-wrap">${conceptSvg}</div>
+          </div>
+
+          <div class="rev-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rev-card">
+              <div class="rev-card-title">📌 Core Static Crux</div>
+              ${staticCruxHtml}
+            </div>
+            <div class="rev-card">
+              <div class="rev-card-title">📰 Current Affairs Hooks</div>
+              ${caHtml}
+            </div>
+            <div class="rev-card">
+              <div class="rev-card-title">🎯 Prelims High-Yield Traps</div>
+              ${prelimsHtml}
+            </div>
+            <div class="rev-card">
+              <div class="rev-card-title">✍ Mains Angles &amp; Keywords</div>
+              ${mainsHtml}
+            </div>
+          </div>
+
+          ${tableHtml}
+          ${visualsHtml}
+        </div>
+      `;
+    }
+
+    function buildConceptMapSvg(topicTitle, sections) {
+      const nodes = sections.slice(0, 5).map(s => ({
+        title: truncateStr(s.title.replace(/^\d+\.\s*/, ''), 26),
+        sub: s.bullets[0] ? truncateStr(s.bullets[0], 30) : ''
+      }));
+
+      if (nodes.length === 0) {
+        nodes.push({ title: 'Add Static Notes', sub: 'Headings auto-map here' });
+      }
+
+      const W = 760;
+      const boxW = 136;
+      const boxH = 54;
+      const H = 200;
+      const rootW = 280;
+      const rootX = (W - rootW) / 2;
+      const rootY = 14;
+      const childY = 122;
+
+      const count = nodes.length;
+      const gap = count > 1 ? (W - 24 - count * boxW) / (count - 1) : 0;
+
+      let paths = '';
+      let boxes = '';
+
+      nodes.forEach((n, idx) => {
+        const x = count === 1 ? (W - boxW) / 2 : 12 + idx * (boxW + gap);
+        const cx = x + boxW / 2;
+        const rcx = W / 2;
+        const rby = rootY + 42;
+        const midY = (rby + childY) / 2;
+
+        paths += `<path d="M ${rcx} ${rby} C ${rcx} ${midY}, ${cx} ${midY}, ${cx} ${childY}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-opacity="0.7" />`;
+        boxes += `
+          <g>
+            <rect x="${x}" y="${childY}" width="${boxW}" height="${boxH}" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.4" />
+            <text x="${cx}" y="${childY + 23}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)" font-family="Inter, sans-serif">${escapeHtml(n.title)}</text>
+            <text x="${cx}" y="${childY + 40}" text-anchor="middle" font-size="9" fill="var(--text-muted)" font-family="Inter, sans-serif">${escapeHtml(n.sub)}</text>
+          </g>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept Map">
+          ${paths}
+          <rect x="${rootX}" y="${rootY}" width="${rootW}" height="42" rx="12" fill="var(--accent)" />
+          <text x="${W / 2}" y="${rootY + 25}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff" font-family="Inter, sans-serif">${escapeHtml(truncateStr(topicTitle, 38))}</text>
+          ${boxes}
+        </svg>
+      `;
+    }
+
+    function truncateStr(s, max) {
+      const clean = String(s || '').replace(/\s+/g, ' ').trim();
+      return clean.length > max ? clean.slice(0, max - 1) + '…' : clean;
+    }
+
+    function resetPrelims(qId) {
+      const card = document.getElementById(qId);
+      if (!card) return;
+      card.querySelectorAll('.pyq-option').forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('correct', 'wrong');
+      });
+      document.getElementById(qId + '-exp')?.classList.add('hidden');
+    }
+
+    /* ========================================================================
+       PER-SECTION EXPORT ENGINE (PDF/Print, Markdown .md, Word .doc)
+       ======================================================================== */
+    function getExportContext(tabKey) {
+      const loc = findTopicById(state.currentTopicId);
+      if (!loc) return null;
+      const note = ensureNoteObj(loc.topic.id);
+      const tabNames = {
+        static: 'Static Notes',
+        ca: 'Current Affairs',
+        prelims: 'Prelims PYQs',
+        mains: 'Mains PYQs',
+        revision: 'Revision Notes'
+      };
+      const fileSlug = `${slugify(loc.paper.name)}_${slugify(loc.topic.title).slice(0, 28)}_${slugify(tabNames[tabKey])}`;
+      return { loc, note, tabName: tabNames[tabKey], fileSlug };
+    }
+
+    function buildSectionExportHtml(ctx, tabKey) {
+      const { loc, note, tabName } = ctx;
+      const header = `
+        <div style="border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 16px;">
+          <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">${escapeHtml(loc.paper.name)} &rsaquo; ${escapeHtml(loc.subject.name)} &rsaquo; ${escapeHtml(loc.topic.unit)}</div>
+          <h1 style="margin: 0 0 6px 0; font-size: 22px; color: #0f172a;">${escapeHtml(loc.topic.title)} — ${escapeHtml(tabName)}</h1>
+          <div style="font-size: 12px; color: #475569;"><strong>Focus:</strong> ${escapeHtml(loc.topic.examFocus)} | <strong>Reference:</strong> ${escapeHtml(loc.topic.reference || 'N/A')}</div>
+        </div>
+      `;
+
+      let body = '';
+      if (tabKey === 'static') {
+        body = `<div class="prose-content">${note.staticHtml || '<p>No static notes.</p>'}</div>`;
+      } else if (tabKey === 'revision') {
+        body = `<div class="prose-content">${note.revisionHtml || '<p>No revision notes generated.</p>'}</div>`;
+      } else if (tabKey === 'ca') {
+        body = note.currentAffairs.length
+          ? note.currentAffairs.map(ca => `
+              <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 11px; color: #4f46e5; font-weight: 700;">${escapeHtml(ca.tag)} ${ca.date ? '• ' + escapeHtml(ca.date) : ''}</div>
+                <h3 style="margin: 4px 0 8px 0; font-size: 15px;">${escapeHtml(ca.headline)}</h3>
+                <div>${renderMdSafe(ca.summary)}</div>
+                ${ca.relevance ? `<p style="font-size: 12px; color: #92400e; margin-top: 8px;"><strong>UPSC Relevance:</strong> ${escapeHtml(ca.relevance)}</p>` : ''}
+              </div>
+            `).join('')
+          : '<p>No current affairs linked.</p>';
+      } else if (tabKey === 'prelims') {
+        body = note.prelimsPyqs.length
+          ? note.prelimsPyqs.map((pq, i) => `
+              <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-weight: 700; font-size: 12px; color: #475569;">Q${i + 1}. UPSC Prelims ${escapeHtml(pq.year || 'PYQ')}</div>
+                <div style="margin: 6px 0;">${renderMdSafe(pq.question)}</div>
+                <ul style="list-style: none; padding-left: 0; margin: 6px 0;">
+                  ${['A', 'B', 'C', 'D'].map(o => pq.options?.[o] ? `<li><strong>(${o})</strong> ${escapeHtml(pq.options[o])}</li>` : '').join('')}
+                </ul>
+                <div style="margin-top: 8px; padding: 8px; background: #ecfdf5; border-radius: 6px; font-size: 12px;">
+                  <strong>Answer: ${escapeHtml(pq.answer)}</strong> — ${escapeHtml(pq.explanation)}
+                </div>
+              </div>
+            `).join('')
+          : '<p>No Prelims PYQs added.</p>';
+      } else if (tabKey === 'mains') {
+        body = note.mainsPyqs.length
+          ? note.mainsPyqs.map((mq, i) => `
+              <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-weight: 700; font-size: 12px; color: #475569;">Q${i + 1}. UPSC Mains ${escapeHtml(mq.year || 'PYQ')} (${escapeHtml(mq.marks || '')})</div>
+                <p style="font-weight: 600; margin: 6px 0;">${escapeHtml(mq.question)}</p>
+                <div style="padding: 8px; background: #f8fafc; border-radius: 6px; font-size: 13px;">${renderMdSafe(mq.points)}</div>
+              </div>
+            `).join('')
+          : '<p>No Mains PYQs added.</p>';
+      }
+      return header + body;
+    }
+
+    function exportSectionPrint(tabKey) {
+      document.querySelectorAll('.export-dropdown-menu').forEach(el => el.classList.add('hidden'));
+      const ctx = getExportContext(tabKey);
+      if (!ctx) return;
+      const container = document.getElementById('print-only-container');
+      container.className = tabKey === 'revision' ? 'print-onepager' : '';
+      container.innerHTML = buildSectionExportHtml(ctx, tabKey);
+      window.print();
+    }
+
+    function exportSectionMarkdown(tabKey) {
+      document.querySelectorAll('.export-dropdown-menu').forEach(el => el.classList.add('hidden'));
+      const ctx = getExportContext(tabKey);
+      if (!ctx) return;
+      const { loc, note, tabName, fileSlug } = ctx;
+
+      let md = `# ${loc.topic.title} — ${tabName}\n`;
+      md += `> **Path:** ${loc.paper.name} › ${loc.subject.name} › ${loc.topic.unit}  \n`;
+      md += `> **Focus:** ${loc.topic.examFocus} | **Reference:** ${loc.topic.reference || 'N/A'}\n\n---\n\n`;
+
+      if (tabKey === 'static') {
+        md += htmlToSimpleMarkdown(note.staticHtml || '_No static notes._');
+      } else if (tabKey === 'revision') {
+        md += htmlToSimpleMarkdown(note.revisionHtml || '_No revision notes generated._');
+      } else if (tabKey === 'ca') {
+        md += note.currentAffairs.map(ca =>
+          `## ${ca.headline}\n- **Date:** ${ca.date || 'N/A'} | **Tag:** ${ca.tag || 'Current Affairs'}\n\n${ca.summary}\n\n${ca.relevance ? `> **UPSC Relevance:** ${ca.relevance}\n` : ''}`
+        ).join('\n---\n\n') || '_No current affairs linked._';
+      } else if (tabKey === 'prelims') {
+        md += note.prelimsPyqs.map((pq, i) =>
+          `### Q${i + 1}. UPSC Prelims ${pq.year || 'PYQ'}\n${pq.question}\n\n` +
+          ['A', 'B', 'C', 'D'].map(o => pq.options?.[o] ? `- **${o}:** ${pq.options[o]}` : '').filter(Boolean).join('\n') +
+          `\n\n**Answer:** ${pq.answer}  \n**Explanation:** ${pq.explanation}\n`
+        ).join('\n---\n\n') || '_No Prelims PYQs added._';
+      } else if (tabKey === 'mains') {
+        md += note.mainsPyqs.map((mq, i) =>
+          `### Q${i + 1}. UPSC Mains ${mq.year || 'PYQ'} (${mq.marks || ''})\n**${mq.question}**\n\n#### Key Points\n${mq.points}\n`
+        ).join('\n---\n\n') || '_No Mains PYQs added._';
+      }
+
+      downloadBlob(md, `${fileSlug}.md`, 'text/markdown;charset=utf-8');
+      showToast(`Downloaded ${fileSlug}.md ✓`, 'success');
+    }
+
+    function exportSectionWord(tabKey) {
+      document.querySelectorAll('.export-dropdown-menu').forEach(el => el.classList.add('hidden'));
+      const ctx = getExportContext(tabKey);
+      if (!ctx) return;
+      const bodyHtml = buildSectionExportHtml(ctx, tabKey);
+      const wordDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${escapeHtml(ctx.loc.topic.title)}</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #0f172a; }
+          table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+          th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+          th { background-color: #f1f5f9; }
+          img { max-width: 100%; height: auto; }
+        </style></head>
+        <body>${bodyHtml}</body></html>
+      `;
+      downloadBlob(wordDoc, `${ctx.fileSlug}.doc`, 'application/msword;charset=utf-8');
+      showToast(`Downloaded ${ctx.fileSlug}.doc ✓`, 'success');
+    }
+
+    function htmlToSimpleMarkdown(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      div.querySelectorAll('svg').forEach(s => s.remove());
+      let out = div.innerHTML
+        .replace(/<h1[^>]*>(.*?)<\/h1>/gi, '\n# $1\n\n')
+        .replace(/<h2[^>]*>(.*?)<\/h2>/gi, '\n## $1\n\n')
+        .replace(/<h3[^>]*>(.*?)<\/h3>/gi, '\n### $1\n\n')
+        .replace(/<h4[^>]*>(.*?)<\/h4>/gi, '\n#### $1\n\n')
+        .replace(/<li[^>]*>(.*?)<\/li>/gi, '- $1\n')
+        .replace(/<strong[^>]*>(.*?)<\/strong>/gi, '**$1**')
+        .replace(/<em[^>]*>(.*?)<\/em>/gi, '*$1*')
+        .replace(/<p[^>]*>(.*?)<\/p>/gi, '$1\n\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, '');
+      const txt = document.createElement('textarea');
+      txt.innerHTML = out;
+      return txt.value.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById(id + '-icon');
+      if (!el) return;
+      const hidden = el.classList.toggle('hidden');
+      if (icon) icon.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function pickPrelimsOption(qId, opt) {
+      const card = document.getElementById(qId);
+      const ans = card.dataset.answer;
+      card.querySelectorAll('.pyq-option').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.opt === ans) btn.classList.add('correct');
+        else if (btn.dataset.opt === opt && opt !== ans) btn.classList.add('wrong');
+      });
+      document.getElementById(qId + '-exp').classList.remove('hidden');
+    }
+
+    function revealPrelims(qId) {
+      const card = document.getElementById(qId);
+      const ans = card.dataset.answer;
+      card.querySelectorAll('.pyq-option').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.opt === ans) btn.classList.add('correct');
+      });
+      document.getElementById(qId + '-exp').classList.remove('hidden');
+    }
+
+    /* ========================================================================
+       7. COMPLETION TOGGLE & STATIC NOTE EDITING
+       ======================================================================== */
+    async function toggleTopicCompletion() {
+      if (!state.currentTopicId) return;
+      state.progress[state.currentTopicId] = !state.progress[state.currentTopicId];
+      saveLocal();
+      renderSidebar();
+      renderTopicPage();
+      showToast(state.progress[state.currentTopicId] ? 'Marked Complete ✓' : 'Marked Incomplete');
+      if (state.gh.connected) syncFileToGitHub('progress.json', JSON.stringify(state.progress, null, 2), 'Update progress.json');
+    }
+
+    async function saveStaticNotes() {
+      const val = document.getElementById('static-editor-textarea').value;
+      const note = ensureNoteObj(state.currentTopicId);
+      note.staticHtml = /<[a-z][\s\S]*>/i.test(val) ? val : renderMdSafe(val);
+      state.isEditingStatic = false;
+      saveLocal();
+      renderTopicPage();
+      showToast('Static notes saved ✓', 'success');
+      if (state.gh.connected) syncTopicNoteToGitHub(state.currentTopicId);
+    }
+
+    function handleStaticImageUpload(e) {
+      const file = e.target.files[0];
+      if (file) insertImageIntoStaticEditor(file);
+      e.target.value = '';
+    }
+
+    function handleStaticEditorPaste(e) {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (const item of items) {
+        if (item.type.indexOf('image') !== -1) {
+          e.preventDefault();
+          insertImageIntoStaticEditor(item.getAsFile());
+          break;
+        }
+      }
+    }
+
+    function insertImageIntoStaticEditor(file) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        let src = dataUrl;
+        if (state.gh.connected) {
+          try {
+            const fname = `assets/img_${Date.now()}.${(file.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+            await ghPutBinary(fname, dataUrl.split(',')[1], `Upload ${fname}`);
+            src = fname;
+            showToast('Image uploaded to GitHub assets/ ✓', 'success');
+          } catch (err) {
+            showToast('Uploaded locally (GitHub error)', 'error');
+          }
+        }
+        const ta = document.getElementById('static-editor-textarea');
+        const tag = `\n<img src="${src}" alt="Diagram" />\n`;
+        const pos = ta.selectionStart;
+        ta.value = ta.value.slice(0, pos) + tag + ta.value.slice(pos);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ========================================================================
+       8. MANUAL ADD & REMOVE SECTIONS (Paper / Subject / Topic)
+       ======================================================================== */
+    function openAddModal(type, paperId = '', subjectId = '') {
+      addModalContext = { type, paperId, subjectId };
+      const titleEl = document.getElementById('add-modal-title');
+      const fieldsEl = document.getElementById('add-modal-fields');
+
+      if (type === 'paper') {
+        titleEl.textContent = 'Add New Paper';
+        fieldsEl.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold t-text-secondary mb-1">Paper Name</label>
+            <input id="add-name" type="text" placeholder="e.g., CSAT / Prelims Paper-II" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+          </div>`;
+      } else if (type === 'subject') {
+        titleEl.textContent = 'Add New Subject';
+        fieldsEl.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold t-text-secondary mb-1">Subject Name</label>
+            <input id="add-name" type="text" placeholder="e.g., Science & Tech Current" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+          </div>`;
+      } else {
+        titleEl.textContent = 'Add New Micro-Subtopic';
+        fieldsEl.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold t-text-secondary mb-1">Subtopic Title</label>
+            <input id="add-name" type="text" placeholder="e.g., Semiconductor Mission & Chip Design" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold t-text-secondary mb-1">Unit / Topic Group</label>
+            <input id="add-unit" type="text" placeholder="e.g., Emerging Tech" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold t-text-secondary mb-1">Detailed Breakdown</label>
+            <textarea id="add-breakdown" rows="2" placeholder="Key concepts to cover..." class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold t-text-secondary mb-1">Reference Material</label>
+              <input id="add-ref" type="text" placeholder="e.g., NCERT / Notes" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold t-text-secondary mb-1">Exam Focus</label>
+              <select id="add-focus" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs">
+                <option>Prelims + Mains</option>
+                <option>Prelims Heavy</option>
+                <option>Mains Only</option>
+              </select>
+            </div>
+          </div>`;
+      }
+
+      openModal('add-modal');
+      setTimeout(() => document.getElementById('add-name')?.focus(), 50);
+    }
+
+    function confirmAddSection() {
+      const name = document.getElementById('add-name').value.trim();
+      if (!name) { showToast('Please enter a name', 'error'); return; }
+
+      const { type, paperId, subjectId } = addModalContext;
+      if (type === 'paper') {
+        const newPaper = { id: 'paper_' + slugify(name) + '_' + Date.now(), name, subjects: [] };
+        state.syllabus.push(newPaper);
+        state.collapsedPapers[newPaper.id] = false;
+      } else if (type === 'subject') {
+        const paper = state.syllabus.find(p => p.id === paperId);
+        if (paper) {
+          const newSubj = { id: paper.id + '__' + slugify(name) + '_' + Date.now(), name, topics: [] };
+          paper.subjects.push(newSubj);
+          state.collapsedPapers[paper.id] = false;
+          state.collapsedSubjects[newSubj.id] = false;
+        }
+      } else if (type === 'topic') {
+        const paper = state.syllabus.find(p => p.id === paperId);
+        const subj = paper?.subjects.find(s => s.id === subjectId);
+        if (subj) {
+          const newTopic = {
+            id: 't_' + Date.now() + '_' + slugify(name).slice(0, 20),
+            unit: document.getElementById('add-unit').value.trim() || 'General',
+            title: name,
+            breakdown: document.getElementById('add-breakdown').value.trim(),
+            reference: document.getElementById('add-ref').value.trim(),
+            examFocus: document.getElementById('add-focus').value
+          };
+          subj.topics.push(newTopic);
+          ensureNoteObj(newTopic.id);
+          state.currentTopicId = newTopic.id;
+          state.collapsedPapers[paper.id] = false;
+          state.collapsedSubjects[subj.id] = false;
+        }
+      }
+
+      saveLocal();
+      closeModal('add-modal');
+      renderSidebar();
+      renderTopicPage();
+      showToast('Section added ✓', 'success');
+      if (state.gh.connected) syncFileToGitHub('syllabus.json', JSON.stringify(state.syllabus, null, 2), `Add ${type}: ${name}`);
+    }
+
+    function promptDelete(type, paperId, subjectId, topicId, label) {
+      document.getElementById('confirm-modal-title').textContent = `Delete ${type.charAt(0).toUpperCase() + type.slice(1)}?`;
+      document.getElementById('confirm-modal-msg').textContent = `Are you sure you want to remove "${label}" and all its associated notes and progress? This cannot be undone.`;
+      const btn = document.getElementById('confirm-modal-btn');
+      btn.onclick = () => executeDelete(type, paperId, subjectId, topicId);
+      openModal('confirm-modal');
+    }
+
+    function executeDelete(type, paperId, subjectId, topicId) {
+      const removedTopicIds = [];
+      if (type === 'paper') {
+        const p = state.syllabus.find(x => x.id === paperId);
+        p?.subjects.forEach(s => s.topics.forEach(t => removedTopicIds.push(t.id)));
+        state.syllabus = state.syllabus.filter(x => x.id !== paperId);
+      } else if (type === 'subject') {
+        const p = state.syllabus.find(x => x.id === paperId);
+        const s = p?.subjects.find(x => x.id === subjectId);
+        s?.topics.forEach(t => removedTopicIds.push(t.id));
+        if (p) p.subjects = p.subjects.filter(x => x.id !== subjectId);
+      } else if (type === 'topic') {
+        const p = state.syllabus.find(x => x.id === paperId);
+        const s = p?.subjects.find(x => x.id === subjectId);
+        removedTopicIds.push(topicId);
+        if (s) s.topics = s.topics.filter(x => x.id !== topicId);
+      }
+
+      removedTopicIds.forEach(id => {
+        delete state.notes[id];
+        delete state.progress[id];
+      });
+
+      if (removedTopicIds.includes(state.currentTopicId)) {
+        state.currentTopicId = getFirstTopicId();
+      }
+
+      saveLocal();
+      closeModal('confirm-modal');
+      renderSidebar();
+      renderTopicPage();
+      showToast('Removed successfully');
+      if (state.gh.connected) {
+        syncFileToGitHub('syllabus.json', JSON.stringify(state.syllabus, null, 2), `Remove ${type}`);
+        syncFileToGitHub('progress.json', JSON.stringify(state.progress, null, 2), 'Update progress after delete');
+      }
+    }
+
+    /* ========================================================================
+       9. ADD / DELETE TAB ITEMS (Current Affairs, Prelims PYQ, Mains PYQ)
+       ======================================================================== */
+    function openItemModal(type) {
+      itemModalType = type;
+      const titleEl = document.getElementById('item-modal-title');
+      const fieldsEl = document.getElementById('item-modal-fields');
+
+      if (type === 'ca') {
+        titleEl.textContent = 'Add Current Affair';
+        fieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Date</label><input id="it-date" type="date" value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Source / Tag</label><input id="it-tag" type="text" placeholder="e.g., The Hindu / PIB" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Headline</label><input id="it-headline" type="text" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Summary</label><textarea id="it-summary" rows="4" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea></div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">UPSC Relevance</label><input id="it-rel" type="text" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>`;
+      } else if (type === 'prelims') {
+        titleEl.textContent = 'Add Prelims PYQ';
+        fieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Year</label><input id="it-year" type="text" placeholder="2025" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Correct Option</label><select id="it-ans" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+          </div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Question Stem</label><textarea id="it-q" rows="3" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea></div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="it-a" type="text" placeholder="Option A" class="px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+            <input id="it-b" type="text" placeholder="Option B" class="px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+            <input id="it-c" type="text" placeholder="Option C" class="px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+            <input id="it-d" type="text" placeholder="Option D" class="px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" />
+          </div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Explanation</label><textarea id="it-exp" rows="3" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea></div>`;
+      } else {
+        titleEl.textContent = 'Add Mains PYQ';
+        fieldsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Year</label><input id="it-year" type="text" placeholder="2025" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+            <div><label class="block text-xs font-semibold t-text-secondary mb-1">Marks / Words</label><input id="it-marks" type="text" placeholder="15 Marks / 250 Words" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Question Prompt</label><textarea id="it-q" rows="3" class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea></div>
+          <div><label class="block text-xs font-semibold t-text-secondary mb-1">Key Points / Answer Structure</label><textarea id="it-pts" rows="4" placeholder="- Intro...\n- Body...\n- Way Forward..." class="w-full px-3 py-2 rounded-lg border t-border t-bg-app t-text-primary text-xs"></textarea></div>`;
+      }
+      openModal('item-modal');
+    }
+
+    function confirmAddTabItem() {
+      const note = ensureNoteObj(state.currentTopicId);
+      if (itemModalType === 'ca') {
+        const headline = document.getElementById('it-headline').value.trim();
+        if (!headline) return showToast('Enter a headline', 'error');
+        note.currentAffairs.push({
+          id: 'ca_' + Date.now(),
+          date: document.getElementById('it-date').value,
+          tag: document.getElementById('it-tag').value.trim() || 'Current Affairs',
+          headline,
+          summary: document.getElementById('it-summary').value.trim(),
+          relevance: document.getElementById('it-rel').value.trim()
+        });
+      } else if (itemModalType === 'prelims') {
+        const q = document.getElementById('it-q').value.trim();
+        if (!q) return showToast('Enter a question', 'error');
+        note.prelimsPyqs.push({
+          id: 'pq_' + Date.now(),
+          year: document.getElementById('it-year').value.trim(),
+          question: q,
+          options: {
+            A: document.getElementById('it-a').value.trim(),
+            B: document.getElementById('it-b').value.trim(),
+            C: document.getElementById('it-c').value.trim(),
+            D: document.getElementById('it-d').value.trim()
+          },
+          answer: document.getElementById('it-ans').value,
+          explanation: document.getElementById('it-exp').value.trim()
+        });
+      } else {
+        const q = document.getElementById('it-q').value.trim();
+        if (!q) return showToast('Enter a question', 'error');
+        note.mainsPyqs.push({
+          id: 'mq_' + Date.now(),
+          year: document.getElementById('it-year').value.trim(),
+          marks: document.getElementById('it-marks').value.trim(),
+          question: q,
+          points: document.getElementById('it-pts').value.trim()
+        });
+      }
+      saveLocal();
+      closeModal('item-modal');
+      renderTopicPage();
+      showToast('Added ✓', 'success');
+      if (state.gh.connected) syncTopicNoteToGitHub(state.currentTopicId);
+    }
+
+    function deleteTabItem(type, idx) {
+      const note = ensureNoteObj(state.currentTopicId);
+      if (type === 'ca') note.currentAffairs.splice(idx, 1);
+      if (type === 'prelims') note.prelimsPyqs.splice(idx, 1);
+      if (type === 'mains') note.mainsPyqs.splice(idx, 1);
+      saveLocal();
+      renderTopicPage();
+      showToast('Item removed');
+      if (state.gh.connected) syncTopicNoteToGitHub(state.currentTopicId);
+    }
+
+    /* ========================================================================
+       10. PER-SECTION QUICK IMPORT (.docx via Mammoth, .pdf via PDF.js, Paste)
+       ======================================================================== */
+    function openQuickImport(tab) {
+      importState = { mode: 'append', sourceTab: 'file', parsedPayload: null, targetTab: tab };
+      const labels = { static: 'Static Notes', ca: 'Current Affairs', prelims: 'Prelims PYQs', mains: 'Mains PYQs', revision: 'Revision Notes' };
+      document.getElementById('import-modal-title').textContent = `Quick Import → ${labels[tab]}`;
+      document.getElementById('import-modal-subtitle').textContent = 'Default mode appends below your existing content.';
+      document.getElementById('import-file-status').classList.add('hidden');
+      document.getElementById('import-paste-textarea').value = '';
+      document.getElementById('quick-import-file').value = '';
+      setImportMode('append');
+      setImportSourceTab('file');
+      openModal('import-modal');
+    }
+
+    function setImportMode(mode) {
+      importState.mode = mode;
+      const appBtn = document.getElementById('mode-append-btn');
+      const repBtn = document.getElementById('mode-replace-btn');
+      appBtn.style.backgroundColor = mode === 'append' ? 'var(--accent)' : 'transparent';
+      appBtn.style.color = mode === 'append' ? '#fff' : 'var(--text-secondary)';
+      repBtn.style.backgroundColor = mode === 'replace' ? 'var(--danger)' : 'transparent';
+      repBtn.style.color = mode === 'replace' ? '#fff' : 'var(--text-secondary)';
+    }
+
+    function setImportSourceTab(src) {
+      importState.sourceTab = src;
+      document.getElementById('import-file-pane').classList.toggle('hidden', src !== 'file');
+      document.getElementById('import-paste-pane').classList.toggle('hidden', src !== 'paste');
+      const fTab = document.getElementById('src-file-tab');
+      const pTab = document.getElementById('src-paste-tab');
+      fTab.style.borderColor = src === 'file' ? 'var(--accent)' : 'transparent';
+      fTab.style.color = src === 'file' ? 'var(--accent)' : 'var(--text-muted)';
+      pTab.style.borderColor = src === 'paste' ? 'var(--accent)' : 'transparent';
+      pTab.style.color = src === 'paste' ? 'var(--accent)' : 'var(--text-muted)';
+    }
+
+    function setupDragDropImport() {
+      const dz = document.getElementById('drop-zone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.style.borderColor = 'var(--accent)';
+      }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.style.borderColor = 'var(--border-color)';
+      }));
+      dz.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (file) processImportFile(file);
+      });
+    }
+
+    function handleQuickImportFile(e) {
+      const file = e.target.files[0];
+      if (file) processImportFile(file);
+    }
+
+    async function processImportFile(file) {
+      const statusEl = document.getElementById('import-file-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = `Parsing "${file.name}"...`;
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        if (ext === 'docx') {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer });
+          importState.parsedPayload = { kind: 'html', content: result.value, rawText: stripHtml(result.value) };
+          statusEl.textContent = `✓ Parsed Word document "${file.name}" (reflowable headings, tables & images ready).`;
+        } else if (ext === 'pdf') {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const includeSnapshots = document.getElementById('pdf-snapshots-cb').checked;
+          let htmlOut = `<h3>Imported from ${escapeHtml(file.name)}</h3>`;
+          let rawText = '';
+
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (pageText) {
+              htmlOut += `<p>${escapeHtml(pageText)}</p>`;
+              rawText += pageText + '\n\n';
+            }
+            if (includeSnapshots) {
+              const viewport = page.getViewport({ scale: 1.25 });
+              const canvas = document.createElement('canvas');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+              const imgUrl = canvas.toDataURL('image/jpeg', 0.82);
+              htmlOut += `<figure><img src="${imgUrl}" alt="Page ${i}" /><figcaption class="text-xs t-text-muted text-center">Page ${i} Snapshot</figcaption></figure>`;
+            }
+          }
+          importState.parsedPayload = { kind: 'html', content: htmlOut, rawText };
+          statusEl.textContent = `✓ Extracted ${pdf.numPages} page(s) from "${file.name}".`;
+        } else if (['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(ext)) {
+          const dataUrl = await readFileAsDataURL(file);
+          importState.parsedPayload = { kind: 'html', content: `<img src="${dataUrl}" alt="${escapeHtml(file.name)}" />`, rawText: '' };
+          statusEl.textContent = `✓ Image "${file.name}" ready to insert.`;
+        } else {
+          const text = await file.text();
+          importState.parsedPayload = { kind: 'text', content: text, rawText: text };
+          statusEl.textContent = `✓ Loaded text/Markdown file "${file.name}".`;
+        }
+      } catch (err) {
+        statusEl.textContent = `Error parsing file: ${err.message}`;
+        importState.parsedPayload = null;
+      }
+    }
+
+    function getTemplateForTab(tab) {
+      if (tab === 'static' || tab === 'revision') {
+        return `## Heading\nKey concept explanation...\n\n- Bullet point 1\n- Bullet point 2`;
+      }
+      if (tab === 'ca') {
+        return `:::ca\ndate: ${new Date().toISOString().slice(0,10)}\ntag: The Hindu / PIB\nheadline: Current Affairs Headline\nsummary: Concise summary of the news item.\nrelevance: Syllabus linkage for Prelims/Mains.\n:::`;
+      }
+      if (tab === 'prelims') {
+        return `:::prelims\nyear: 2025\nquestion: Question stem here?\nA: Option A\nB: Option B\nC: Option C\nD: Option D\nanswer: C\nexplanation: Explanation for the correct option.\n:::`;
+      }
+      return `:::mains\nyear: 2025\nmarks: 15 Marks / 250 Words\nquestion: Mains question prompt here?\npoints:\n- **Intro:** Context\n- **Body:** Key points\n- **Conclusion:** Way forward\n:::`;
+    }
+
+    function copyImportTemplate() {
+      const tpl = getTemplateForTab(importState.targetTab);
+      const ta = document.createElement('textarea');
+      ta.value = tpl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Format template copied to clipboard ✓', 'success');
+    }
+
+    function executeQuickImport() {
+      const tab = importState.targetTab;
+      const note = ensureNoteObj(state.currentTopicId);
+      const isReplace = importState.mode === 'replace';
+
+      let rawInput = '';
+      let htmlInput = '';
+
+      if (importState.sourceTab === 'file') {
+        if (!importState.parsedPayload) return showToast('Please upload a file first', 'error');
+        htmlInput = importState.parsedPayload.kind === 'html'
+          ? importState.parsedPayload.content
+          : renderMdSafe(importState.parsedPayload.content);
+        rawInput = importState.parsedPayload.rawText || importState.parsedPayload.content;
+      } else {
+        rawInput = document.getElementById('import-paste-textarea').value.trim();
+        if (!rawInput) return showToast('Please paste content first', 'error');
+        htmlInput = /<[a-z][\s\S]*>/i.test(rawInput) ? rawInput : renderMdSafe(rawInput);
+      }
+
+      if (tab === 'static') {
+        note.staticHtml = isReplace ? htmlInput : (note.staticHtml ? note.staticHtml + '<hr class="my-6 t-border" />' + htmlInput : htmlInput);
+      } else if (tab === 'revision') {
+        note.revisionHtml = isReplace ? htmlInput : (note.revisionHtml ? note.revisionHtml + '<hr class="my-6 t-border" />' + htmlInput : htmlInput);
+        note.revisionSourceHash = computeSourceHash(note);
+      } else if (tab === 'ca') {
+        const parsed = parseCABlocks(rawInput);
+        if (isReplace) note.currentAffairs = parsed;
+        else note.currentAffairs.push(...parsed);
+      } else if (tab === 'prelims') {
+        const parsed = parsePrelimsBlocks(rawInput);
+        if (isReplace) note.prelimsPyqs = parsed;
+        else note.prelimsPyqs.push(...parsed);
+      } else if (tab === 'mains') {
+        const parsed = parseMainsBlocks(rawInput);
+        if (isReplace) note.mainsPyqs = parsed;
+        else note.mainsPyqs.push(...parsed);
+      }
+
+      saveLocal();
+      closeModal('import-modal');
+      renderTopicPage();
+      showToast(`Imported (${isReplace ? 'Replaced' : 'Appended'}) ✓`, 'success');
+      if (state.gh.connected) syncTopicNoteToGitHub(state.currentTopicId);
+    }
+
+    /* Parsers for Pasted / Imported Blocks */
+    function parseCABlocks(text) {
+      const items = [];
+      const regex = /:::ca\s*\n([\s\S]*?)\n:::/g;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const obj = { id: 'ca_' + Date.now() + '_' + items.length, date: new Date().toISOString().slice(0,10), tag: 'Current Affairs', headline: 'Imported Update', summary: '', relevance: '' };
+        let key = null;
+        m[1].split('\n').forEach(line => {
+          const kv = line.match(/^(date|tag|headline|summary|relevance):\s*(.*)$/i);
+          if (kv) { key = kv[1].toLowerCase(); obj[key] = kv[2].trim(); }
+          else if (key) obj[key] += '\n' + line;
+        });
+        items.push(obj);
+      }
+      if (items.length === 0 && text.trim()) {
+        items.push({ id: 'ca_' + Date.now(), date: new Date().toISOString().slice(0,10), tag: 'Imported', headline: text.split('\n')[0].slice(0, 90), summary: text, relevance: '' });
+      }
+      return items;
+    }
+
+    function parsePrelimsBlocks(text) {
+      const items = [];
+      const regex = /:::prelims\s*\n([\s\S]*?)\n:::/g;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const obj = { id: 'pq_' + Date.now() + '_' + items.length, year: 'PYQ', question: '', options: {}, answer: 'A', explanation: '' };
+        let mode = null;
+        m[1].split('\n').forEach(line => {
+          const t = line.trim();
+          if (/^year:/i.test(t)) { obj.year = t.replace(/^year:\s*/i, ''); mode = null; }
+          else if (/^question:/i.test(t)) { obj.question = t.replace(/^question:\s*/i, ''); mode = 'q'; }
+          else if (/^([A-D]):\s*/i.test(t)) { const om = t.match(/^([A-D]):\s*(.*)$/i); obj.options[om[1].toUpperCase()] = om[2]; mode = null; }
+          else if (/^answer:/i.test(t)) { obj.answer = t.replace(/^answer:\s*/i, '').trim().toUpperCase(); mode = null; }
+          else if (/^explanation:/i.test(t)) { obj.explanation = t.replace(/^explanation:\s*/i, ''); mode = 'e'; }
+          else if (mode === 'q') obj.question += '\n' + line;
+          else if (mode === 'e') obj.explanation += '\n' + line;
+        });
+        items.push(obj);
+      }
+      if (items.length === 0 && text.trim()) {
+        items.push({ id: 'pq_' + Date.now(), year: 'PYQ', question: text, options: { A: 'Option A', B: 'Option B', C: 'Option C', D: 'Option D' }, answer: 'A', explanation: 'Imported text' });
+      }
+      return items;
+    }
+
+    function parseMainsBlocks(text) {
+      const items = [];
+      const regex = /:::mains\s*\n([\s\S]*?)\n:::/g;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const obj = { id: 'mq_' + Date.now() + '_' + items.length, year: 'PYQ', marks: '15 Marks', question: '', points: '' };
+        let mode = null;
+        m[1].split('\n').forEach(line => {
+          const t = line.trim();
+          if (/^year:/i.test(t)) { obj.year = t.replace(/^year:\s*/i, ''); mode = null; }
+          else if (/^marks:/i.test(t)) { obj.marks = t.replace(/^marks:\s*/i, ''); mode = null; }
+          else if (/^question:/i.test(t)) { obj.question = t.replace(/^question:\s*/i, ''); mode = 'q'; }
+          else if (/^points:/i.test(t)) { obj.points = t.replace(/^points:\s*/i, ''); mode = 'p'; }
+          else if (mode === 'q') obj.question += '\n' + line;
+          else if (mode === 'p') obj.points += '\n' + line;
+        });
+        items.push(obj);
+      }
+      if (items.length === 0 && text.trim()) {
+        items.push({ id: 'mq_' + Date.now(), year: 'PYQ', marks: '15 Marks', question: text.split('\n')[0], points: text });
+      }
+      return items;
+    }
+
+    /* ========================================================================
+       11. GITHUB PRIVATE REPOSITORY SYNC & OFFLINE JSON BACKUP
+       ======================================================================== */
+    function openGitHubModal() {
+      document.getElementById('gh-owner').value = state.gh.owner || '';
+      document.getElementById('gh-repo').value = state.gh.repo || '';
+      document.getElementById('gh-branch').value = state.gh.branch || 'main';
+      document.getElementById('gh-token').value = state.gh.token || '';
+      openModal('github-modal');
+    }
+
+    function updateSyncUI() {
+      document.getElementById('sync-dot').className = state.gh.connected ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+      document.getElementById('sync-label').textContent = state.gh.connected ? 'GitHub Synced' : 'Local Mode';
+      document.getElementById('quick-sync-btn').classList.toggle('hidden', !state.gh.connected);
+    }
+
+    function logGh(msg) {
+      const el = document.getElementById('gh-log');
+      el.classList.remove('hidden');
+      el.innerHTML += `<div>${escapeHtml(msg)}</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function readGhInputs() {
+      state.gh.owner = document.getElementById('gh-owner').value.trim();
+      state.gh.repo = document.getElementById('gh-repo').value.trim();
+      state.gh.branch = document.getElementById('gh-branch').value.trim() || 'main';
+      state.gh.token = document.getElementById('gh-token').value.trim();
+      if (!state.gh.owner || !state.gh.repo || !state.gh.token) throw new Error('Fill Username, Repo, and Token.');
+    }
+
+    async function ghFetch(path, opts = {}) {
+      const res = await fetch(`https://api.github.com/repos/${state.gh.owner}/${state.gh.repo}${path}`, {
+        ...opts,
+        headers: {
+          'Authorization': `Bearer ${state.gh.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          ...(opts.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error(e.message || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function b64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+
+    async function ghPutBinary(path, b64, message) {
+      let sha = state.gh.shas[path];
+      if (!sha) {
+        try { const ex = await ghFetch(`/contents/${encodeURI(path)}?ref=${state.gh.branch}`); sha = ex.sha; } catch (e) {}
+      }
+      const body = { message, content: b64, branch: state.gh.branch };
+      if (sha) body.sha = sha;
+      const out = await ghFetch(`/contents/${encodeURI(path)}`, { method: 'PUT', body: JSON.stringify(body) });
+      if (out.content?.sha) state.gh.shas[path] = out.content.sha;
+      return out;
+    }
+
+    async function syncFileToGitHub(path, content, msg) {
+      try { await ghPutBinary(path, utf8ToB64(content), msg); } catch (e) { showToast('GitHub sync failed: ' + e.message, 'error'); }
+    }
+
+    async function syncTopicNoteToGitHub(topicId) {
+      await syncFileToGitHub(`notes/${topicId}.json`, JSON.stringify(state.notes[topicId], null, 2), `Update note ${topicId}`);
+    }
+
+    async function pullFromGitHubInternal(logFn) {
+      const log = logFn || (() => {});
+      let pulledCount = 0;
+
+      try {
+        const s = await ghFetch(`/contents/syllabus.json?ref=${state.gh.branch}`);
+        state.syllabus = JSON.parse(b64ToUtf8(s.content));
+        state.gh.shas['syllabus.json'] = s.sha;
+        log('Pulled syllabus.json ✓');
+        pulledCount++;
+      } catch (e) { log('No syllabus.json in repo yet.'); }
+
+      try {
+        const p = await ghFetch(`/contents/progress.json?ref=${state.gh.branch}`);
+        state.progress = JSON.parse(b64ToUtf8(p.content));
+        state.gh.shas['progress.json'] = p.sha;
+        log('Pulled progress.json ✓');
+        pulledCount++;
+      } catch (e) { log('No progress.json in repo yet.'); }
+
+      try {
+        const tree = await ghFetch(`/git/trees/${state.gh.branch}?recursive=1`);
+        const noteFiles = (tree.tree || []).filter(f => f.type === 'blob' && f.path.startsWith('notes/') && f.path.endsWith('.json'));
+        for (const nf of noteFiles) {
+          const fd = await ghFetch(`/contents/${encodeURI(nf.path)}?ref=${state.gh.branch}`);
+          const tid = nf.path.replace(/^notes\//, '').replace(/\.json$/, '');
+          state.notes[tid] = JSON.parse(b64ToUtf8(fd.content));
+          state.gh.shas[nf.path] = fd.sha;
+        }
+        log(`Pulled ${noteFiles.length} note file(s) ✓`);
+        pulledCount += noteFiles.length;
+      } catch (e) {}
+
+      if (!findTopicById(state.currentTopicId)) {
+        state.currentTopicId = getFirstTopicId();
+      }
+      saveLocal();
+      renderSidebar();
+      renderTopicPage();
+      return pulledCount;
+    }
+
+    async function syncNowFromGitHub(isAuto = false) {
+      if (!state.gh.connected) return;
+      const icon = document.getElementById('quick-sync-icon');
+      const label = document.getElementById('sync-label');
+      if (icon) icon.classList.add('spin-icon');
+      if (label) label.textContent = 'Syncing...';
+
+      try {
+        await pullFromGitHubInternal();
+        if (!isAuto) showToast('Synced latest from GitHub ✓', 'success');
+      } catch (err) {
+        if (!isAuto) showToast('Sync failed: ' + err.message, 'error');
+      } finally {
+        if (icon) icon.classList.remove('spin-icon');
+        updateSyncUI();
+      }
+    }
+
+    async function connectAndPullGitHub() {
+      document.getElementById('gh-log').innerHTML = '';
+      try {
+        readGhInputs();
+        logGh('Connecting to GitHub...');
+        await pullFromGitHubInternal(logGh);
+        state.gh.connected = true;
+        localStorage.setItem(KEYS.GH, JSON.stringify({ owner: state.gh.owner, repo: state.gh.repo, branch: state.gh.branch, token: state.gh.token, connected: true }));
+        updateSyncUI();
+        showToast('GitHub connected & synced ✓', 'success');
+      } catch (err) {
+        logGh('Error: ' + err.message);
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function pushAllToGitHub() {
+      document.getElementById('gh-log').innerHTML = '';
+      try {
+        readGhInputs();
+        logGh('Pushing syllabus.json & progress.json...');
+        await ghPutBinary('syllabus.json', utf8ToB64(JSON.stringify(state.syllabus, null, 2)), 'Sync syllabus.json');
+        await ghPutBinary('progress.json', utf8ToB64(JSON.stringify(state.progress, null, 2)), 'Sync progress.json');
+        const noteIds = Object.keys(state.notes);
+        for (const id of noteIds) {
+          await ghPutBinary(`notes/${id}.json`, utf8ToB64(JSON.stringify(state.notes[id], null, 2)), `Sync note ${id}`);
+        }
+        state.gh.connected = true;
+        localStorage.setItem(KEYS.GH, JSON.stringify({ owner: state.gh.owner, repo: state.gh.repo, branch: state.gh.branch, token: state.gh.token, connected: true }));
+        updateSyncUI();
+        logGh(`Pushed syllabus + progress + ${noteIds.length} note(s) ✓`);
+        showToast('Pushed all local data to GitHub ✓', 'success');
+      } catch (err) {
+        logGh('Error: ' + err.message);
+        showToast(err.message, 'error');
+      }
+    }
+
+    function disconnectGitHub() {
+      state.gh.connected = false;
+      localStorage.removeItem(KEYS.GH);
+      updateSyncUI();
+      closeModal('github-modal');
+      showToast('Switched to Local Mode');
+    }
+
+    /* Offline Full Backup / Restore */
+    function exportFullBackup() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        syllabus: state.syllabus,
+        notes: state.notes,
+        progress: state.progress,
+        prefs: state.prefs
+      };
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(JSON.stringify(payload, null, 2), `upsc_webnotes_backup_${stamp}.json`, 'application/json;charset=utf-8');
+      showToast('Full backup downloaded ✓', 'success');
+    }
+
+    async function importFullBackup(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.syllabus)) throw new Error('Invalid backup file format.');
+        state.syllabus = data.syllabus;
+        state.notes = data.notes || {};
+        state.progress = data.progress || {};
+        if (data.prefs) state.prefs = { ...state.prefs, ...data.prefs };
+        state.currentTopicId = getFirstTopicId();
+        saveLocal();
+        applyPrefs();
+        renderSidebar();
+        renderTopicPage();
+        closeModal('github-modal');
+        showToast('Backup restored successfully ✓', 'success');
+      } catch (err) {
+        showToast('Restore failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ========================================================================
+       12. UTILITIES
+       ======================================================================== */
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+    function stripHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+    function readFileAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+    function renderMdSafe(md) {
+      if (typeof marked !== 'undefined') {
+        const html = marked.parse(md || '', { breaks: true, gfm: true });
+        return html.replace(/<table/g, '<div class="table-wrapper"><table').replace(/<\/table>/g, '</table></div>');
+      }
+      return `<p>${escapeHtml(md)}</p>`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      const color = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--accent)';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${color};"></span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
