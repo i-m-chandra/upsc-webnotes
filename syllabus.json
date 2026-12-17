@@ -1,0 +1,1608 @@
+[
+  {
+    "id": "paper_mains_gs_i",
+    "name": "Mains GS-I",
+    "subjects": [
+      {
+        "id": "paper_mains_gs_i__ancient_history",
+        "name": "Ancient History",
+        "topics": [
+          {
+            "id": "t_001_stone_age_cultures",
+            "unit": "Pre-History & Proto-History",
+            "title": "Stone Age Cultures",
+            "breakdown": "Palaeolithic Age (Lower, Middle, Upper): quartzite tools, Bhimbetka rock art & hunting-gathering",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 4",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_002_stone_age_cultures_mesolithi",
+            "unit": "Pre-History & Proto-History",
+            "title": "Stone Age Cultures (Mesolithic & Neolithic)",
+            "breakdown": "Mesolithic (microliths, Adamgarh, Bagor) & Neolithic Age (Mehrgarh, Burzahom, Chirand, early agriculture)",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 5",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_003_chalcolithic_cultures",
+            "unit": "Pre-History & Proto-History",
+            "title": "Chalcolithic Cultures",
+            "breakdown": "Ahar-Banas, Kayatha, Malwa & Jorwe cultures; Ochre Coloured Pottery (OCP) & copper hoards",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 6",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_004_town_planning_sites",
+            "unit": "Indus Valley Civilization",
+            "title": "Town Planning & Sites",
+            "breakdown": "Grid town planning, Citadel vs. Lower Town, Great Bath, Granaries, Lothal dockyard & Dholavira water harvesting",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 7",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_005_economy_trade_craft",
+            "unit": "Indus Valley Civilization",
+            "title": "Economy, Trade & Craft",
+            "breakdown": "Agriculture (ploughed field at Kalibangan), steatite seals, cubical weights, Mesopotamian (Meluhha) trade",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 7",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_006_religion_script_decline",
+            "unit": "Indus Valley Civilization",
+            "title": "Religion, Script & Decline",
+            "breakdown": "Pashupati seal, Mother Goddess, pictographic script & theories of decline (climate, floods, Aryan debate)",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 7",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_007_early_vedic_rigvedic_period",
+            "unit": "Vedic Age",
+            "title": "Early Vedic (Rigvedic) Period",
+            "breakdown": "Pastoral economy, tribal polity (Sabha, Samiti, Vidatha), Dasarajna battle & Rigvedic deities (Indra, Agni, Varuna)",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 8–9",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_008_later_vedic_period",
+            "unit": "Vedic Age",
+            "title": "Later Vedic Period",
+            "breakdown": "Iron technology (PGW), territorial Janapadas, rigid Varna system, Ashramas, Upanishadic philosophy & sacrifices",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 10",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_009_second_urbanization_magadha",
+            "unit": "Mahajanapadas & Heterodox Sects",
+            "title": "Second Urbanization & Magadha",
+            "breakdown": "16 Mahajanapadas (Anguttara Nikaya), Gana-Sanghas vs. Monarchies, NBPW pottery, punch-marked coins & rise of Magadha",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 11–12",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_010_buddhism_core_teachings_coun",
+            "unit": "Mahajanapadas & Heterodox Sects",
+            "title": "Buddhism (Core Teachings & Councils)",
+            "breakdown": "Life of Buddha, Four Noble Truths, Eightfold Path, 4 Buddhist Councils, Tripitakas & Hinayana vs. Mahayana",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 13",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_011_buddhism_universities_declin",
+            "unit": "Mahajanapadas & Heterodox Sects",
+            "title": "Buddhism (Universities & Decline)",
+            "breakdown": "Bodhisattvas, Vajrayana, Buddhist universities (Nalanda, Vikramshila) & causes of decline in India",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 13",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_012_jainism_ajivikas",
+            "unit": "Mahajanapadas & Heterodox Sects",
+            "title": "Jainism & Ajivikas",
+            "breakdown": "24 Tirthankaras, Triratna, Anekantavada, Syadvada, Digambara vs. Svetambara, Jain Councils & Ajivika sect",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 13",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_013_polity_administration",
+            "unit": "Mauryan Empire",
+            "title": "Polity & Administration",
+            "breakdown": "Chandragupta Maurya, Kautilya's Saptanga theory, Megasthenes' Indica & centralized provincial administration",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 14–15",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_014_ashoka_s_dhamma_decline",
+            "unit": "Mauryan Empire",
+            "title": "Ashoka's Dhamma & Decline",
+            "breakdown": "Major/Minor Rock & Pillar Edicts, Kalinga War, Dhamma Mahamattas, welfare state & causes of Mauryan decline",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 15–16",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_015_foreign_dynasties_trade",
+            "unit": "Post-Mauryan & Sangam Age",
+            "title": "Foreign Dynasties & Trade",
+            "breakdown": "Indo-Greeks (Menander), Shakas (Rudradaman), Parthians & Kushanas (Kanishka, Silk Route, gold coins)",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 18–19",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_016_satavahanas",
+            "unit": "Post-Mauryan & Sangam Age",
+            "title": "Satavahanas",
+            "breakdown": "Gautamiputra Satakarni, land grants to Brahmanas/Buddhists, guild system (Shrenis) & Roman trade",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 20",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_017_sangam_age",
+            "unit": "Post-Mauryan & Sangam Age",
+            "title": "Sangam Age",
+            "breakdown": "Megalithic burials, Chera-Chola-Pandya polities, Sangam literature (Tolkappiyam, Silappadikaram) & ports (Muziris, Puhar)",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 21",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_018_gupta_polity_economy",
+            "unit": "Gupta & Post-Gupta Period",
+            "title": "Gupta Polity & Economy",
+            "breakdown": "Samudragupta (Prayag Prashasti), Chandragupta II, Fa-Hien, land grants (Agrahara), Vishti & trade decline",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 23–25",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_019_gupta_culture_science",
+            "unit": "Gupta & Post-Gupta Period",
+            "title": "Gupta Culture & Science",
+            "breakdown": "Kalidasa, Aryabhata, Varahamihira, Sushruta, Puranic Hinduism (Bhagavatism) & Sanskrit literature",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 25",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_020_harsha_pallavas_tripartite_s",
+            "unit": "Gupta & Post-Gupta Period",
+            "title": "Harsha, Pallavas & Tripartite Struggle",
+            "breakdown": "Harshavardhana (Hiuen Tsang, Banabhatta), Pallavas (Kanchi), Chalukyas (Badami) & Palas-Pratiharas-Rashtrakutas",
+            "reference": "R.S. Sharma (India's Ancient Past) – Ch. 26–28",
+            "examFocus": "Prelims Heavy"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__medieval_history",
+        "name": "Medieval History",
+        "topics": [
+          {
+            "id": "t_021_chola_empire",
+            "unit": "Early Medieval India",
+            "title": "Chola Empire",
+            "breakdown": "Rajaraja I & Rajendra I, Uttaramerur inscriptions (Sabha/Ur), temple economy & naval expeditions to Srivijaya",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 3",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_022_slave_khalji_dynasties",
+            "unit": "Delhi Sultanate",
+            "title": "Slave & Khalji Dynasties",
+            "breakdown": "Iltutmish (Chahalgani, Iqta), Balban (blood & iron) & Alauddin Khalji's market/agrarian/military reforms",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 5–6",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_023_tughlaqs_sayyids_lodis",
+            "unit": "Delhi Sultanate",
+            "title": "Tughlaqs, Sayyids & Lodis",
+            "breakdown": "Muhammad bin Tughlaq's experiments, Firoz Shah Tughlaq's canals/diwans, Timur's invasion & Lodi polity",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 7–8",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_024_vijayanagara_empire",
+            "unit": "Vijayanagara & Bahmani",
+            "title": "Vijayanagara Empire",
+            "breakdown": "Harihara & Bukka, Krishnadevaraya, Nayankara & Ayagar systems, Hampi & travellers (Nicolo Conti, Paes, Nuniz)",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 9",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_025_bahmani_deccan_sultanates",
+            "unit": "Vijayanagara & Bahmani",
+            "title": "Bahmani & Deccan Sultanates",
+            "breakdown": "Alauddin Hasan Bahman Shah, Mahmud Gawan's reforms & 5 Deccan Sultanates (Bijapur, Golconda, Ahmadnagar, etc.)",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 9",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_026_babur_humayun_sher_shah",
+            "unit": "Mughal Empire",
+            "title": "Babur, Humayun & Sher Shah",
+            "breakdown": "First Battle of Panipat, Sher Shah Suri's administrative/currency (Rupiya)/revenue reforms & Grand Trunk Road",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 10–11",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_027_akbar_s_consolidation",
+            "unit": "Mughal Empire",
+            "title": "Akbar's Consolidation",
+            "breakdown": "Mansabdari & Jagirdari systems, Zabti/Dahsala (Todar Mal), Ibadat Khana, Sulh-i-kul & Rajput policy",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 12",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_028_jahangir_to_later_mughals",
+            "unit": "Mughal Empire",
+            "title": "Jahangir to Later Mughals",
+            "breakdown": "Nur Jahan, Shah Jahan, Aurangzeb's Deccan policy, agrarian crisis, Zamindars & causes of Mughal decline",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 13–15",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_029_marathas_sikhism",
+            "unit": "Marathas & Regional Powers",
+            "title": "Marathas & Sikhism",
+            "breakdown": "Shivaji's Ashtapradhan, Chauth & Sardeshmukhi, Peshwas & Sikh Guru tradition to Maharaja Ranjit Singh",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 16",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_030_bhakti_movement",
+            "unit": "Bhakti & Sufi Movements",
+            "title": "Bhakti Movement",
+            "breakdown": "Alvars & Nayanars, Shankaracharya/Ramanuja/Madhva, Nirguna (Kabir, Nanak) vs. Saguna (Tulsidas, Mirabai, Chaitanya)",
+            "reference": "Satish Chandra (History of Medieval India) – Ch. 11",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_031_sufi_movement",
+            "unit": "Bhakti & Sufi Movements",
+            "title": "Sufi Movement",
+            "breakdown": "Chishti, Suhrawardi & Naqshbandi Silsilas, Khanqah culture, Sama & Hindu-Muslim cultural synthesis",
+            "reference": "Satish Chandra (History of Medieval India)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__art_culture",
+        "name": "Art & Culture",
+        "topics": [
+          {
+            "id": "t_032_indus_valley_mauryan_art",
+            "unit": "Indian Architecture",
+            "title": "Indus Valley & Mauryan Art",
+            "breakdown": "Harappan seals/terracotta, Mauryan pillars (Sarnath), Barabar rock-cut caves & Stupa architecture (Sanchi, Bharhut)",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_033_post_mauryan_rock_cut_caves",
+            "unit": "Indian Architecture",
+            "title": "Post-Mauryan & Rock-Cut Caves",
+            "breakdown": "Chaityas vs. Viharas, Ajanta, Ellora (Kailasanatha), Elephanta, Karla, Bhaja & Udayagiri-Khandagiri caves",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_034_temple_architecture",
+            "unit": "Indian Architecture",
+            "title": "Temple Architecture",
+            "breakdown": "Nagara (Odisha, Khajuraho, Solanki), Dravida (Pallava, Chola) & Vesara (Chalukya, Hoysala) styles",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_035_indo_islamic_modern_architec",
+            "unit": "Indian Architecture",
+            "title": "Indo-Islamic & Modern Architecture",
+            "breakdown": "Arcuate style, Delhi Sultanate, Mughal (Humayun's Tomb, Taj Mahal, Fatehpur Sikri), Indo-Gothic & Neo-Roman",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_036_sculpture_traditions",
+            "unit": "Sculpture & Paintings",
+            "title": "Sculpture Traditions",
+            "breakdown": "Gandhara vs. Mathura vs. Amaravati schools, Sarnath Gupta Buddha & Chola bronze (Nataraja)",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_037_indian_paintings",
+            "unit": "Sculpture & Paintings",
+            "title": "Indian Paintings",
+            "breakdown": "Prehistoric rock paintings, Mural traditions (Ajanta, Bagh, Lepakshi) & Miniatures (Pala, Mughal, Rajput, Pahari)",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_038_music_dance_theatre_puppetry",
+            "unit": "Performing Arts & Literature",
+            "title": "Music, Dance, Theatre & Puppetry",
+            "breakdown": "Hindustani vs. Carnatic music, 8 Classical Dances, folk theatre (Yakshagana, Bhavai), puppetry & martial arts",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_039_literature_philosophy_herita",
+            "unit": "Performing Arts & Literature",
+            "title": "Literature, Philosophy & Heritage",
+            "breakdown": "Vedic/Buddhist/Jain/Sangam/Sanskrit literature, Shad-darshana (6 orthodox schools) & UNESCO Heritage Sites",
+            "reference": "Nitin Singhania (Indian Art & Culture)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__modern_history",
+        "name": "Modern History",
+        "topics": [
+          {
+            "id": "t_040_advent_of_europeans_wars",
+            "unit": "British Expansion & 1857",
+            "title": "Advent of Europeans & Wars",
+            "breakdown": "Portuguese, Dutch, English, French; Carnatic Wars, Plassey (1757), Buxar (1764), Anglo-Mysore, Maratha & Sikh wars",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_041_colonial_economy_land_revenu",
+            "unit": "British Expansion & 1857",
+            "title": "Colonial Economy & Land Revenue",
+            "breakdown": "Permanent Settlement, Ryotwari, Mahalwari, commercialization of agriculture, deindustrialization & Drain of Wealth",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_042_peasant_tribal_1857_uprising",
+            "unit": "British Expansion & 1857",
+            "title": "Peasant, Tribal & 1857 Uprisings",
+            "breakdown": "Sanyasi, Santhal, Munda, Indigo & Deccan riots; Revolt of 1857 causes, leaders, failure & GOI Act 1858",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_043_19th_century_reform_movement",
+            "unit": "Socio-Religious Reforms",
+            "title": "19th Century Reform Movements",
+            "breakdown": "Rammohan Roy (Brahmo Samaj), Vidyasagar, Phule (Satyashodhak), Dayananda (Arya Samaj), Vivekananda & Aligarh",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_044_early_nationalism_swadeshi_1",
+            "unit": "Indian National Movement",
+            "title": "Early Nationalism & Swadeshi (1885–1908)",
+            "breakdown": "Pre-INC bodies, Safety Valve debate, Moderates vs. Extremists, Partition of Bengal, Swadeshi & Surat Split",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_045_revolutionary_home_rule_1908",
+            "unit": "Indian National Movement",
+            "title": "Revolutionary & Home Rule (1908–1918)",
+            "breakdown": "Anushilan Samiti, Ghadar Party, Komagata Maru, Home Rule Leagues (Tilak/Besant) & Lucknow Pact (1916)",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_046_gandhi_s_arrival_ncm_1917_19",
+            "unit": "Indian National Movement",
+            "title": "Gandhi's Arrival & NCM (1917–1927)",
+            "breakdown": "Champaran, Kheda, Ahmedabad Mill; Rowlatt Act, Jallianwala Bagh, Khilafat-NCM, Chauri Chaura & Swarajists",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_047_cdm_round_table_1935_act_192",
+            "unit": "Indian National Movement",
+            "title": "CDM, Round Table & 1935 Act (1927–1939)",
+            "breakdown": "Simon Commission, Nehru Report, Lahore Purna Swaraj, Dandi March, Gandhi-Irwin, RTCs, Poona Pact & GOI Act 1935",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_048_quit_india_ina_independence_",
+            "unit": "Indian National Movement",
+            "title": "Quit India, INA & Independence (1939–1947)",
+            "breakdown": "August Offer, Cripps Mission, Quit India Movement, Bose & INA, Cabinet Mission, Mountbatten Plan & Partition",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_049_acts_education_press",
+            "unit": "Constitutional & Admin History",
+            "title": "Acts, Education & Press",
+            "breakdown": "Regulating Act 1773 to 1947 Act; Orientalist-Anglicist debate, Wood's Despatch, Vernacular Press Act & Civil Services",
+            "reference": "Spectrum (A Brief History of Modern India)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__post_independence",
+        "name": "Post-Independence",
+        "topics": [
+          {
+            "id": "t_050_partition_princely_states",
+            "unit": "Consolidation & Reorganization",
+            "title": "Partition & Princely States",
+            "breakdown": "Refugee rehabilitation, Patel's integration (Junagadh, Hyderabad, Kashmir) & French/Portuguese enclaves",
+            "reference": "NCERT Cl. XII (Politics in India Since Independence) (Ch. 1)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_051_linguistic_states_language_i",
+            "unit": "Consolidation & Reorganization",
+            "title": "Linguistic States & Language Issue",
+            "breakdown": "Dhar/JVP/Fazl Ali Commissions, States Reorganisation Act 1956, official language debate & regionalism",
+            "reference": "NCERT Cl. XII (Politics in India Since Independence) (Ch. 1, 8)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_052_polity_reforms_wars_emergenc",
+            "unit": "Political & Economic Currents",
+            "title": "Polity, Reforms, Wars & Emergency",
+            "breakdown": "Congress system to coalitions, Land Reforms, Green Revolution, NAM, 1962/1965/1971 wars & 1975 Emergency",
+            "reference": "NCERT Cl. XII (Politics in India Since Independence) (Ch. 2–6)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__world_history",
+        "name": "World History",
+        "topics": [
+          {
+            "id": "t_053_industrial_american_french_r",
+            "unit": "18th Century & Revolutions",
+            "title": "Industrial, American & French Revolutions",
+            "breakdown": "Industrial Revolution (Britain, Germany, Japan); American War of Independence & French Revolution; German/Italian Unification",
+            "reference": "Arjun Dev (Story of Civilization Vol. II)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_054_wwi_russian_rev_fascism_wwii",
+            "unit": "World Wars & Interwar Period",
+            "title": "WWI, Russian Rev., Fascism & WWII",
+            "breakdown": "WWI, Treaty of Versailles, Russian Revolution (1917), Great Depression, Rise of Fascism/Nazism & WWII",
+            "reference": "Arjun Dev (Story of Civilization Vol. II)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_055_cold_war_political_philosoph",
+            "unit": "Decolonization & Ideologies",
+            "title": "Cold War & Political Philosophies",
+            "breakdown": "Decolonization in Asia (Indo-China) & Africa, Cold War, USSR collapse; Capitalism, Socialism & Communism",
+            "reference": "Arjun Dev (Story of Civilization Vol. II)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__indian_society",
+        "name": "Indian Society",
+        "topics": [
+          {
+            "id": "t_056_unity_in_diversity_caste_fam",
+            "unit": "Salient Features & Diversity",
+            "title": "Unity in Diversity, Caste & Family",
+            "breakdown": "Rural/urban/tribal society, caste-class nexus, Sanskritization, changing family, marriage & kinship",
+            "reference": "NCERT Cl. XII (Indian Society)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_057_role_of_women_organizations",
+            "unit": "Women & Empowerment",
+            "title": "Role of Women & Organizations",
+            "breakdown": "Women's movements, gender gap, feminization of agriculture/poverty, SHGs & constitutional/legal safeguards",
+            "reference": "NCERT Cl. XII (Indian Society)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_058_demographics_urban_issues",
+            "unit": "Population, Poverty & Urbanization",
+            "title": "Demographics & Urban Issues",
+            "breakdown": "Demographic transition & dividend, poverty debates, urban sprawl, slums, urban floods & smart cities",
+            "reference": "NCERT Cl. XII (Indian Society)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_059_globalization_communalism_re",
+            "unit": "Globalization & Secularism",
+            "title": "Globalization, Communalism & Regionalism",
+            "breakdown": "Globalization's impact (homogenization vs. glocalization); empowerment (SC/ST/OBC), secularism, communalism & regionalism",
+            "reference": "NCERT Cl. XII (Indian Society)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_i__geography",
+        "name": "Geography",
+        "topics": [
+          {
+            "id": "t_060_earth_s_origin_interior_rock",
+            "unit": "Geomorphology",
+            "title": "Earth's Origin, Interior & Rocks",
+            "breakdown": "Big Bang, geological time scale, Earth's interior (crust/mantle/core), seismic waves & igneous/sedimentary/metamorphic rocks",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_061_plate_tectonics_landforms",
+            "unit": "Geomorphology",
+            "title": "Plate Tectonics & Landforms",
+            "breakdown": "Continental drift, seafloor spreading, plate boundaries, earthquakes, volcanoes, weathering & erosional/depositional landforms",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_062_atmosphere_heat_budget_winds",
+            "unit": "Climatology",
+            "title": "Atmosphere, Heat Budget & Winds",
+            "breakdown": "Atmosphere layers, insolation, heat budget, temperature inversion, pressure belts, planetary/local winds & jet streams",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_063_cyclones_climatic_regions",
+            "unit": "Climatology",
+            "title": "Cyclones & Climatic Regions",
+            "breakdown": "Air masses, fronts, tropical vs. temperate cyclones, El Nino/La Nina & Koppen's world climatic regions",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_064_relief_salinity_currents_cor",
+            "unit": "Oceanography",
+            "title": "Relief, Salinity, Currents & Corals",
+            "breakdown": "Ocean bottom relief, temperature, salinity, warm/cold currents, tides, upwelling, coral reefs & bleaching",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_065_physiography_drainage",
+            "unit": "Indian Physical Geography",
+            "title": "Physiography & Drainage",
+            "breakdown": "Himalayas, Northern Plains, Peninsular Plateau, Coasts, Islands; Indus, Ganga, Brahmaputra & Peninsular rivers",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_066_monsoon_vegetation_soils",
+            "unit": "Indian Physical Geography",
+            "title": "Monsoon, Vegetation & Soils",
+            "breakdown": "Indian monsoon mechanism (ITCZ, IOD, Mascarene High), forest types, soil types, soil erosion & conservation",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_067_resource_distribution_indust",
+            "unit": "Resources & Industry",
+            "title": "Resource Distribution & Industrial Location",
+            "breakdown": "Key mineral, energy & water resources (world, South Asia, India); location factors for primary/secondary/tertiary industries",
+            "reference": "Majid Husain (Geography of India & World)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_mains_gs_ii",
+    "name": "Mains GS-II",
+    "subjects": [
+      {
+        "id": "paper_mains_gs_ii__indian_polity",
+        "name": "Indian Polity",
+        "topics": [
+          {
+            "id": "t_068_historical_underpinnings_con",
+            "unit": "Constitutional Framework",
+            "title": "Historical Underpinnings & Constituent Assembly",
+            "breakdown": "Company Rule (1773–1853) & Crown Rule (1858–1947) Acts; Constituent Assembly composition, committees & enactment",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 1–2",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_069_preamble_salient_features_sc",
+            "unit": "Constitutional Framework",
+            "title": "Preamble, Salient Features & Schedules",
+            "breakdown": "Preamble keywords (Sovereign, Socialist, Secular, Democratic, Republic), 12 Schedules & borrowed features",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 3–4",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_070_amendment_basic_structure_do",
+            "unit": "Constitutional Framework",
+            "title": "Amendment & Basic Structure Doctrine",
+            "breakdown": "Article 368 procedure (simple/special/state ratification), Kesavananda Bharati & Basic Structure elements",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 10–11",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_071_union_territory_citizenship",
+            "unit": "Constitutional Framework",
+            "title": "Union, Territory & Citizenship",
+            "breakdown": "Articles 1–4, state reorganization; Articles 5–11, Citizenship Act 1955 (acquisition/loss), OCI & CAA",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 5–6",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_072_fundamental_rights_art_12_22",
+            "unit": "Rights & Duties",
+            "title": "Fundamental Rights (Art. 12–22)",
+            "breakdown": "State (Art. 12), Judicial Review (Art. 13), Right to Equality (Art. 14–18) & Right to Freedom (Art. 19–22)",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 7",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_073_fundamental_rights_art_23_35",
+            "unit": "Rights & Duties",
+            "title": "Fundamental Rights (Art. 23–35) & Writs",
+            "breakdown": "Right against Exploitation (23–24), Freedom of Religion (25–28), Cultural Rights (29–30) & 5 Writs (Art. 32/226)",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 7",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_074_dpsps_fundamental_duties",
+            "unit": "Rights & Duties",
+            "title": "DPSPs & Fundamental Duties",
+            "breakdown": "Socialistic, Gandhian & Liberal-Intellectual DPSPs (Art. 36–51), FR vs. DPSP conflict & Fundamental Duties (Art. 51A)",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 8–9",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_075_centre_state_inter_state_rel",
+            "unit": "Federalism & Local Bodies",
+            "title": "Centre-State & Inter-State Relations",
+            "breakdown": "7th Schedule lists, legislative/administrative/financial relations, GST Council, Inter-State Council & Governor's role",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 14–15",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_076_emergency_provisions",
+            "unit": "Federalism & Local Bodies",
+            "title": "Emergency Provisions",
+            "breakdown": "National (Art. 352), President's Rule (Art. 356) & Financial Emergency (Art. 360); effect on FRs (Art. 358 vs. 359)",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 16",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_077_panchayati_raj_municipalitie",
+            "unit": "Federalism & Local Bodies",
+            "title": "Panchayati Raj & Municipalities",
+            "breakdown": "73rd & 74th Constitutional Amendments, Gram Sabha, State Finance/Election Commissions, PESA Act & urban devolution",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 38–39",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_078_checks_balances_comparison",
+            "unit": "Separation of Powers & Comparison",
+            "title": "Checks, Balances & Comparison",
+            "breakdown": "Separation of powers, Tribunals (Art. 323A/B), ADR; comparison of Indian Constitution with UK, USA, France & Germany",
+            "reference": "M. Laxmikanth (Indian Polity)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_079_union_executive",
+            "unit": "Executive (Union & States)",
+            "title": "Union Executive",
+            "breakdown": "President (election, impeachment, veto, ordinance, pardon), Vice-President, PM, Council of Ministers & Attorney General",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 17–20, 49",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_080_state_executive_ministries",
+            "unit": "Executive (Union & States)",
+            "title": "State Executive & Ministries",
+            "breakdown": "Governor (discretionary powers), Chief Minister, State CoM, Advocate General & Ministries/Departments functioning",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 30–32, 50",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_081_parliament_state_legislature",
+            "unit": "Legislatures",
+            "title": "Parliament & State Legislatures",
+            "breakdown": "Composition, Speaker/Chairman, Ordinary/Money/Financial Bills, Budgetary stages & Parliamentary Committees (PAC, Estimates)",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 22–23, 33",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_082_privileges_anti_defection_de",
+            "unit": "Legislatures",
+            "title": "Privileges, Anti-Defection & Decline",
+            "breakdown": "Parliamentary privileges, Anti-Defection Law (10th Schedule), Whip, Parliamentary decline & State Legislatures",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 22, 65",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_083_supreme_court_high_courts_ac",
+            "unit": "Judiciary",
+            "title": "Supreme Court, High Courts & Activism",
+            "breakdown": "Collegium system, SC/HC jurisdiction, Judicial Review, PIL, Judicial Activism vs. Overreach & Subordinate Courts",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 26, 34–35",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_084_rpa_1950_1951_pressure_group",
+            "unit": "Elections & Pressure Groups",
+            "title": "RPA 1950/1951 & Pressure Groups",
+            "breakdown": "Representation of the People Act (1950 & 1951), disqualification (Sec 8), MCC, electoral reforms & pressure groups",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 67–68, 70",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_085_constitutional_bodies",
+            "unit": "Constitutional & Statutory Bodies",
+            "title": "Constitutional Bodies",
+            "breakdown": "ECI, CAG, UPSC/SPSC, Finance Commission, NCSC, NCST, NCBC, GST Council & Linguistic Minorities Officer",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 42–51",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_086_statutory_regulatory_bodies",
+            "unit": "Constitutional & Statutory Bodies",
+            "title": "Statutory & Regulatory Bodies",
+            "breakdown": "NHRC, CVC, CBI, Lokpal & Lokayuktas, NITI Aayog, SEBI, TRAI, CCI, NGT & NCPCR",
+            "reference": "M. Laxmikanth (Indian Polity) – Ch. 52–62",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_ii__governance",
+        "name": "Governance",
+        "topics": [
+          {
+            "id": "t_087_rti_citizen_s_charters_socia",
+            "unit": "Transparency & Accountability",
+            "title": "RTI, Citizen's Charters & Social Audit",
+            "breakdown": "RTI Act 2005, Official Secrets Act, Citizen's Charters, Sevottam framework & social audits",
+            "reference": "M. Laxmikanth (Governance in India)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_088_e_governance_models_reforms",
+            "unit": "E-Governance & Civil Services",
+            "title": "E-Governance Models & Reforms",
+            "breakdown": "E-governance models, DBT, JAM Trinity, DigiLocker, UMANG, digital divide & DPDP Act data protection",
+            "reference": "M. Laxmikanth (Governance in India)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_089_role_of_civil_services_in_de",
+            "unit": "E-Governance & Civil Services",
+            "title": "Role of Civil Services in Democracy",
+            "breakdown": "Civil services neutrality, lateral entry, Mission Karmayogi, performance appraisal & administrative reforms",
+            "reference": "M. Laxmikanth (Governance in India)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_ii__social_justice",
+        "name": "Social Justice",
+        "topics": [
+          {
+            "id": "t_090_policies_ngos_shgs_cooperati",
+            "unit": "Development & Civil Society",
+            "title": "Policies, NGOs, SHGs & Cooperatives",
+            "breakdown": "Welfare scheme design/implementation issues; role of NGOs, SHGs, cooperatives & FCRA regulations",
+            "reference": "Economic Survey (Social Sector & Welfare)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_091_welfare_schemes_protective_l",
+            "unit": "Vulnerable Sections",
+            "title": "Welfare Schemes & Protective Laws",
+            "breakdown": "Laws & bodies for SC/ST, Women, Children (NCPCR/POCSO), Elderly, PwDs (RPwD Act) & Transgender persons",
+            "reference": "Economic Survey (Social Sector & Welfare)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_092_health_education_sector",
+            "unit": "Health, Education & Hunger",
+            "title": "Health & Education Sector",
+            "breakdown": "Health (Ayushman Bharat, ABDM, public health spending); Education (NEP 2020, ASER, Skill India)",
+            "reference": "Economic Survey (Social Sector & Welfare)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_093_poverty_malnutrition_food_se",
+            "unit": "Health, Education & Hunger",
+            "title": "Poverty, Malnutrition & Food Security",
+            "breakdown": "NFSA 2013, POSHAN Abhiyaan, NITI Aayog MPI, Global Hunger Index & social protection",
+            "reference": "Economic Survey (Social Sector & Welfare)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_ii__international_relations",
+        "name": "International Relations",
+        "topics": [
+          {
+            "id": "t_094_neighbourhood_first_policy",
+            "unit": "India & Neighbourhood",
+            "title": "Neighbourhood First Policy",
+            "breakdown": "India's bilateral relations with Pakistan, China, Nepal, Bhutan, Bangladesh, Sri Lanka, Maldives & Afghanistan",
+            "reference": "Pavneet Singh (International Relations)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_095_bilateral_regional_ties",
+            "unit": "Major Powers & Regions",
+            "title": "Bilateral & Regional Ties",
+            "breakdown": "India with USA, Russia, EU, UK, France, Japan, Australia; West Asia (I2U2, IMEC), Central Asia, ASEAN & Africa",
+            "reference": "Pavneet Singh (International Relations)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_096_multilateral_groupings_diasp",
+            "unit": "Groupings & Diaspora",
+            "title": "Multilateral Groupings & Diaspora",
+            "breakdown": "SAARC, BIMSTEC, ASEAN, SCO, BRICS, QUAD, G20, IPEF; Indian Diaspora remittances, soft power & welfare",
+            "reference": "Pavneet Singh (International Relations)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_097_un_bretton_woods_global_trea",
+            "unit": "Global Institutions & Policies",
+            "title": "UN, Bretton Woods & Global Treaties",
+            "breakdown": "UNSC reforms, WTO, IMF, World Bank, WHO, FATF, IAEA; impact of global policies (BRI, Indo-Pacific, trade wars)",
+            "reference": "Pavneet Singh (International Relations)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_mains_gs_iii",
+    "name": "Mains GS-III",
+    "subjects": [
+      {
+        "id": "paper_mains_gs_iii__indian_economy",
+        "name": "Indian Economy",
+        "topics": [
+          {
+            "id": "t_098_national_income_macro_aggreg",
+            "unit": "Growth, Planning & Inclusion",
+            "title": "National Income & Macro Aggregates",
+            "breakdown": "GDP, GNP, NNP, GVA, Real vs. Nominal GDP, GDP deflator, NITI Aayog planning & inclusive growth",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_099_money_supply_rbi_inflation",
+            "unit": "Monetary Policy & Banking",
+            "title": "Money Supply, RBI & Inflation",
+            "breakdown": "M0–M3 money supply, RBI tools (Repo, SDF, CRR, SLR, OMO), MPC, CPI/WPI inflation & types of inflation",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_100_banking_reforms_npas_nbfcs",
+            "unit": "Monetary Policy & Banking",
+            "title": "Banking Reforms, NPAs & NBFCs",
+            "breakdown": "PSBs, NBFCs, Basel III norms, Twin Balance Sheet problem, IBC 2016, NARCL, Differentiated Banks & UPI/CBDC",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_101_budget_deficits_taxation",
+            "unit": "Fiscal Policy & Budgeting",
+            "title": "Budget, Deficits & Taxation",
+            "breakdown": "Revenue vs. Capital Budget, Fiscal/Revenue/Primary deficits, FRBM Act, 16th Finance Commission, GST & Direct Tax",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_102_capital_markets_bop_forex",
+            "unit": "Financial Markets & External Sector",
+            "title": "Capital Markets, BoP & Forex",
+            "breakdown": "Money vs. Capital markets, SEBI, green/sovereign bonds; BoP (Current vs. Capital Account), forex, NEER/REER & WTO",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_103_1991_reforms_industry_employ",
+            "unit": "LPG Reforms & Industry",
+            "title": "1991 Reforms, Industry & Employment",
+            "breakdown": "1991 LPG reforms, Make in India, PLI schemes, MSMEs, StartUp India, 4 Labour Codes & unemployment metrics (PLFS)",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_104_infra_sectors_investment_mod",
+            "unit": "Infrastructure & Investment",
+            "title": "Infra Sectors & Investment Models",
+            "breakdown": "Energy, Ports, Roads, Railways, PM Gati Shakti, NIP; PPP models (BOT, HAM, EPC, Swiss Challenge) & FDI",
+            "reference": "Vivek Singh (Indian Economy)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iii__agriculture",
+        "name": "Agriculture",
+        "topics": [
+          {
+            "id": "t_105_cropping_patterns_irrigation",
+            "unit": "Cropping & Irrigation",
+            "title": "Cropping Patterns & Irrigation Tech",
+            "breakdown": "Kharif/Rabi/Zaid crops, agro-climatic zones, canal/groundwater/micro-irrigation (PMKSY) & water-use efficiency",
+            "reference": "Economic Survey (Agriculture & Food Management)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_106_apmc_e_nam_subsidies_pds",
+            "unit": "Marketing, MSP & Food Security",
+            "title": "APMC, e-NAM, Subsidies & PDS",
+            "breakdown": "APMC reforms, e-NAM, FPOs, e-tech for farmers, farm subsidies vs. WTO Amber Box, MSP, PDS & buffer stocks",
+            "reference": "Economic Survey (Agriculture & Food Management)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_107_animal_rearing_food_processi",
+            "unit": "Allied Sectors & Land Reforms",
+            "title": "Animal Rearing, Food Processing & Land",
+            "breakdown": "White Revolution, Blue Revolution, sericulture; Food Processing supply chain & Mega Food Parks; Land reforms & SVAMITVA",
+            "reference": "Economic Survey (Agriculture & Food Management)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iii__science_technology",
+        "name": "Science & Technology",
+        "topics": [
+          {
+            "id": "t_108_physics_chemistry_prelims",
+            "unit": "General Science Basics",
+            "title": "Physics & Chemistry (Prelims)",
+            "breakdown": "NCERT fundamentals: motion, optics, sound, electricity, acids/bases, metals/non-metals & polymers",
+            "reference": "Ravi P. Agrahari (Science & Technology)",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_109_biology_human_health_prelims",
+            "unit": "General Science Basics",
+            "title": "Biology & Human Health (Prelims)",
+            "breakdown": "Cell structure, plant/human physiology, nutrition, communicable/non-communicable diseases & immunity",
+            "reference": "Ravi P. Agrahari (Science & Technology)",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_110_isro_missions_orbits_launch_",
+            "unit": "Space Technology",
+            "title": "ISRO Missions, Orbits & Launch Vehicles",
+            "breakdown": "LEO/MEO/GEO/SSO orbits, PSLV, GSLV, LVM3, SSLV; Chandrayaan, Aditya-L1, Gaganyaan, NavIC & IN-SPACe",
+            "reference": "Ravi P. Agrahari (Science & Technology)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_111_crispr_gm_crops_vaccines_amr",
+            "unit": "Biotechnology & Health",
+            "title": "CRISPR, GM Crops, Vaccines & AMR",
+            "breakdown": "DNA/RNA, CRISPR-Cas9, GM crops (DMH-11, Bt Cotton), stem cells, mRNA vaccines, CAR-T & Antimicrobial Resistance",
+            "reference": "Ravi P. Agrahari (Science & Technology)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_112_ai_quantum_nanotech_defence_",
+            "unit": "IT, Emerging Tech & IPR",
+            "title": "AI, Quantum, Nanotech, Defence & IPR",
+            "breakdown": "AI, Blockchain, 5G/6G, Quantum Computing, Supercomputers, Nanotech, Missiles/Defence; Patents, GI & TKDL",
+            "reference": "Ravi P. Agrahari (Science & Technology)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_1797512250665_artificial_intellige",
+            "unit": "Science & Tech",
+            "title": "Artificial Intelligence",
+            "breakdown": "",
+            "reference": "lotusarise website",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iii__environment_ecology",
+        "name": "Environment & Ecology",
+        "topics": [
+          {
+            "id": "t_113_functions_cycles_biomes",
+            "unit": "Ecology & Ecosystems",
+            "title": "Functions, Cycles & Biomes",
+            "breakdown": "Terrestrial/aquatic ecosystems, food chains/webs, ecological pyramids, biogeochemical cycles & succession",
+            "reference": "Shankar IAS (Environment)",
+            "examFocus": "Prelims Heavy"
+          },
+          {
+            "id": "t_114_protected_areas_species_wetl",
+            "unit": "Biodiversity & Conservation",
+            "title": "Protected Areas, Species & Wetlands",
+            "breakdown": "Hotspots, IUCN Red List, National Parks, WLS, Biosphere Reserves, Tiger/Elephant Reserves, Ramsar Wetlands & Mangroves",
+            "reference": "Shankar IAS (Environment)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_115_pollution_types_waste_eia",
+            "unit": "Pollution & EIA",
+            "title": "Pollution Types, Waste & EIA",
+            "breakdown": "Air (AQI, BS-VI), water, soil, e-waste, plastic/biomedical waste, bioremediation & EIA process/notifications",
+            "reference": "Shankar IAS (Environment)",
+            "examFocus": "Prelims + Mains"
+          },
+          {
+            "id": "t_116_global_conventions_indian_ac",
+            "unit": "Climate Change & Laws",
+            "title": "Global Conventions & Indian Acts",
+            "breakdown": "UNFCCC (COPs, Paris, Carbon Markets), CBD (Kunming-Montreal), CITES, Kigali; WPA 1972, EPA 1986, FCA & NGT",
+            "reference": "Shankar IAS (Environment)",
+            "examFocus": "Prelims + Mains"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iii__disaster_management",
+        "name": "Disaster Management",
+        "topics": [
+          {
+            "id": "t_117_natural_manmade_disasters_nd",
+            "unit": "Disasters & Frameworks",
+            "title": "Natural/Manmade Disasters & NDMA",
+            "breakdown": "Floods, urban floods, cyclones, earthquakes, landslides, GLOF, CBRN; NDMA, NDRF, Sendai Framework & Early Warning",
+            "reference": "NDMA Guidelines (Compendium)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iii__internal_security",
+        "name": "Internal Security",
+        "topics": [
+          {
+            "id": "t_118_lwe_north_east_proxy_war",
+            "unit": "Extremism & External Actors",
+            "title": "LWE, North-East & Proxy War",
+            "breakdown": "Development-extremism linkages, Left-Wing Extremism (SAMADHAN), North-East insurgency & J&K / external actors",
+            "reference": "Ashok Kumar (Challenges to Internal Security of India)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_119_cyber_social_media_pmla_terr",
+            "unit": "Cyber Security & Organized Crime",
+            "title": "Cyber, Social Media, PMLA & Terrorism",
+            "breakdown": "Cyber security architecture (CERT-In, NCIIPC), social media radicalization, money laundering (PMLA/FATF) & narco-terrorism",
+            "reference": "Ashok Kumar (Challenges to Internal Security of India)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_120_borders_security_agencies",
+            "unit": "Border Management & Forces",
+            "title": "Borders & Security Agencies",
+            "breakdown": "Border management (CIBMS, coastal security, Golden Triangle/Crescent); CAPFs, NIA, IB, R&AW & AFSPA debates",
+            "reference": "Ashok Kumar (Challenges to Internal Security of India)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_mains_gs_iv_ethics",
+    "name": "Mains GS-IV (Ethics)",
+    "subjects": [
+      {
+        "id": "paper_mains_gs_iv_ethics__ethics_human_interface",
+        "name": "Ethics & Human Interface",
+        "topics": [
+          {
+            "id": "t_121_dimensions_consequences_of_e",
+            "unit": "Essence & Determinants",
+            "title": "Dimensions & Consequences of Ethics",
+            "breakdown": "Essence, determinants & consequences of ethics in human actions; normative, descriptive & applied ethics",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_122_ethical_dilemmas_conflict_of",
+            "unit": "Private & Public Relationships",
+            "title": "Ethical Dilemmas & Conflict of Interest",
+            "breakdown": "Ethics in private vs. public life; conflict of interest, impartiality & objectivity",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_123_role_of_family_society_leade",
+            "unit": "Human Values & Socialization",
+            "title": "Role of Family, Society & Leaders",
+            "breakdown": "Lessons from lives of great leaders, reformers & administrators; role of family, society & educational institutions",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__attitude",
+        "name": "Attitude",
+        "topics": [
+          {
+            "id": "t_124_attitude_formation_change",
+            "unit": "Content, Structure & Function",
+            "title": "Attitude Formation & Change",
+            "breakdown": "CAB model (Cognitive, Affective, Behavioural), persuasion, social influence & political/moral attitudes",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__aptitude_foundational_values",
+        "name": "Aptitude & Foundational Values",
+        "topics": [
+          {
+            "id": "t_125_integrity_impartiality_empat",
+            "unit": "Civil Service Values",
+            "title": "Integrity, Impartiality & Empathy",
+            "breakdown": "Aptitude vs. attitude; integrity, impartiality, non-partisanship, objectivity, dedication, empathy, tolerance & compassion",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__emotional_intelligence",
+        "name": "Emotional Intelligence",
+        "topics": [
+          {
+            "id": "t_126_ei_in_administration_governa",
+            "unit": "Concepts & Utility",
+            "title": "EI in Administration & Governance",
+            "breakdown": "Daniel Goleman's 5 components (self-awareness, self-regulation, motivation, empathy, social skills) & administrative utility",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__moral_thinkers",
+        "name": "Moral Thinkers",
+        "topics": [
+          {
+            "id": "t_127_virtue_deontology_utilitaria",
+            "unit": "Western Moral Thinkers",
+            "title": "Virtue, Deontology & Utilitarianism",
+            "breakdown": "Socrates, Plato (4 Cardinal Virtues), Aristotle (Golden Mean), Kant (Deontology), Bentham/Mill (Utilitarianism), Rawls",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_128_classical_modern_indian_phil",
+            "unit": "Indian Moral Thinkers",
+            "title": "Classical & Modern Indian Philosophy",
+            "breakdown": "Upanishads, Gita (Nishkama Karma), Buddhism, Jainism, Kautilya, Gandhi, Vivekananda, Ambedkar & Tagore",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__public_service_ethics",
+        "name": "Public Service Ethics",
+        "topics": [
+          {
+            "id": "t_129_laws_rules_conscience_govern",
+            "unit": "Ethics in Public Administration",
+            "title": "Laws, Rules, Conscience & Governance",
+            "breakdown": "Ethical dilemmas in govt/private institutions; laws, rules, regulations & conscience as sources; corporate governance",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_130_global_justice_funding_ethic",
+            "unit": "International Ethics",
+            "title": "Global Justice & Funding Ethics",
+            "breakdown": "Ethical issues in international relations, Just War Theory, climate justice, refugee crisis & international funding",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__probity_in_governance",
+        "name": "Probity in Governance",
+        "topics": [
+          {
+            "id": "t_131_rti_citizen_s_charters_publi",
+            "unit": "Transparency, Codes & Corruption",
+            "title": "RTI, Citizen's Charters & Public Funds",
+            "breakdown": "Philosophical basis of probity, RTI, Codes of Ethics vs. Conduct, Citizen's Charters, work culture, public funds & corruption",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_mains_gs_iv_ethics__case_studies",
+        "name": "Case Studies",
+        "topics": [
+          {
+            "id": "t_132_stakeholder_dilemma_framewor",
+            "unit": "Applied Ethical Decision-Making",
+            "title": "Stakeholder & Dilemma Frameworks",
+            "breakdown": "Structured practice: stakeholder mapping, ethical dilemmas, options evaluation & pragmatic administrative solutions",
+            "reference": "G. Subbarao (Ethics, Integrity & Aptitude)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_essay",
+    "name": "Essay",
+    "subjects": [
+      {
+        "id": "paper_essay__philosophical_abstract",
+        "name": "Philosophical & Abstract",
+        "topics": [
+          {
+            "id": "t_133_philosophical_quote_based_es",
+            "unit": "Values, Morality & Human Nature",
+            "title": "Philosophical & Quote-Based Essays",
+            "breakdown": "Brainstorming quotes on wisdom, truth, ethics, simplicity, happiness, leadership & self-actualization",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_134_tradition_vs_modernity_theme",
+            "unit": "Society, Culture & Civilization",
+            "title": "Tradition vs. Modernity Themes",
+            "breakdown": "Essays on cultural diversity, tolerance, education, scientific temper & human progress",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_essay__socio_economic",
+        "name": "Socio-Economic",
+        "topics": [
+          {
+            "id": "t_135_inclusive_development_essays",
+            "unit": "Growth, Inequality & Welfare",
+            "title": "Inclusive Development Essays",
+            "breakdown": "Inclusive growth, poverty, health, education, women empowerment, rural-urban divide & demographic dividend",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_essay__polity_governance_ir",
+        "name": "Polity, Governance & IR",
+        "topics": [
+          {
+            "id": "t_136_governance_geopolitics_essay",
+            "unit": "Democracy, Federalism & Global Order",
+            "title": "Governance & Geopolitics Essays",
+            "breakdown": "Constitutional morality, cooperative federalism, judicial reforms, India's global role & multilateralism",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_essay__science_tech_environment",
+        "name": "Science, Tech & Environment",
+        "topics": [
+          {
+            "id": "t_137_tech_ethics_ecology_essays",
+            "unit": "AI, Climate & Sustainable Future",
+            "title": "Tech Ethics & Ecology Essays",
+            "breakdown": "AI & ethics, digital transformation, climate justice, sustainable development & human-nature harmony",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_essay__essay_craft",
+        "name": "Essay Craft",
+        "topics": [
+          {
+            "id": "t_138_full_length_timed_essays",
+            "unit": "Structure, Flow & Practice",
+            "title": "Full-Length Timed Essays",
+            "breakdown": "Anecdotal/quote introductions, PESTLE/temporal body paragraphs, counter-arguments & visionary conclusions",
+            "reference": "Yojana Magazine (Thematic Compilations)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_geo_optional_p1",
+    "name": "Geo Optional - P1",
+    "subjects": [
+      {
+        "id": "paper_geo_optional_p1__physical_geography",
+        "name": "Physical Geography",
+        "topics": [
+          {
+            "id": "t_139_interior_tectonics_mountain_",
+            "unit": "1. Geomorphology",
+            "title": "Interior, Tectonics & Mountain Building",
+            "breakdown": "Landform development factors, endogenetic/exogenetic forces, geomagnetism, continental drift, isostasy & plate tectonics",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_140_denudation_slope_cycles_of_e",
+            "unit": "1. Geomorphology",
+            "title": "Denudation, Slope & Cycles of Erosion",
+            "breakdown": "Weathering, mass wasting, Davis & Penck cycles of erosion, slope development, channel morphology & applied geomorphology",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_141_heat_budget_winds_air_masses",
+            "unit": "2. Climatology",
+            "title": "Heat Budget, Winds & Air Masses",
+            "breakdown": "Temperature/pressure belts, atmospheric circulation, planetary/local winds, monsoons, jet streams, air masses & frontogenesis",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_142_cyclones_classification_clim",
+            "unit": "2. Climatology",
+            "title": "Cyclones, Classification & Climate Change",
+            "breakdown": "Temperate/tropical cyclones, Koppen/Thornthwaite/Trewartha classifications, hydrological cycle & global climatic change",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_143_ocean_relief_temperature_sal",
+            "unit": "3. Oceanography",
+            "title": "Ocean Relief, Temperature & Salinity",
+            "breakdown": "Bottom topography of Atlantic, Indian & Pacific Oceans; temperature & salinity of oceans; heat & salt budgets",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_144_deposits_currents_corals_law",
+            "unit": "3. Oceanography",
+            "title": "Deposits, Currents, Corals & Law of Sea",
+            "breakdown": "Ocean deposits, waves, currents, tides; marine resources, coral reefs/bleaching, sea-level changes & Law of the Sea",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_145_soils_plant_animal_distribut",
+            "unit": "4. Biogeography",
+            "title": "Soils & Plant/Animal Distribution",
+            "breakdown": "Genesis of soils, classification & distribution, soil erosion/conservation; world distribution of plants & animals; social forestry",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_146_ecology_degradation_policy",
+            "unit": "5. Environmental Geography",
+            "title": "Ecology, Degradation & Policy",
+            "breakdown": "Principle of ecology, human ecological adaptations, ecosystem management, biodiversity, environmental hazards & legislation",
+            "reference": "Savindra Singh (Physical Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_geo_optional_p1__human_geography",
+        "name": "Human Geography",
+        "topics": [
+          {
+            "id": "t_147_dualism_quantitative_radical",
+            "unit": "1. Perspectives in Human Geography",
+            "title": "Dualism, Quantitative & Radical",
+            "breakdown": "Areal differentiation, regional synthesis, dichotomy/dualism, environmentalism, quantitative revolution, radical/behavioural/welfare",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_148_culture_religion_hdi",
+            "unit": "1. Perspectives in Human Geography",
+            "title": "Culture, Religion & HDI",
+            "breakdown": "Languages, religions, secularisation, cultural regions of the world & Human Development Index",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_149_resources_agriculture_indust",
+            "unit": "2. Economic Geography",
+            "title": "Resources, Agriculture & Industry",
+            "breakdown": "World economic development, energy crisis, limits to growth, world agriculture typology, food/nutrition & world industries",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_150_population_theories_migratio",
+            "unit": "3. Population & Settlement",
+            "title": "Population Theories & Migration",
+            "breakdown": "Growth/distribution of world population, demographic attributes, migration, world population problems & population theories",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_151_rural_urban_settlements",
+            "unit": "3. Population & Settlement",
+            "title": "Rural & Urban Settlements",
+            "breakdown": "Types/patterns of rural settlements, hierarchy of urban settlements, urban morphology, Primate City, Rank-Size Rule & slums",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_152_concept_growth_poles_plannin",
+            "unit": "4. Regional Planning",
+            "title": "Concept, Growth Poles & Planning",
+            "breakdown": "Concept of a region, types of regions, growth centres & growth poles, regional imbalances & environmental issues in planning",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_153_spatial_agricultural_industr",
+            "unit": "5. Models, Theories & Laws",
+            "title": "Spatial, Agricultural & Industrial Models",
+            "breakdown": "System analysis, Malthusian/Marxian/Demographic Transition, Central Place (Christaller), Perroux, Von Thunen, Weber, Losch, Heartland/Rimland",
+            "reference": "Majid Husain (Human Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper_geo_optional_p2",
+    "name": "Geo Optional - P2",
+    "subjects": [
+      {
+        "id": "paper_geo_optional_p2__physical_resources",
+        "name": "Physical & Resources",
+        "topics": [
+          {
+            "id": "t_154_structure_relief_drainage",
+            "unit": "1. Physical Setting",
+            "title": "Structure, Relief & Drainage",
+            "breakdown": "Space relationship of India with neighbours, structure & relief, drainage systems/watersheds & physiographic regions",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_155_monsoon_vegetation_soils",
+            "unit": "1. Physical Setting",
+            "title": "Monsoon, Vegetation & Soils",
+            "breakdown": "Indian monsoons, tropical cyclones, western disturbances, floods/droughts, climatic regions, natural vegetation & soils",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_156_land_water_energy_minerals",
+            "unit": "2. Resources",
+            "title": "Land, Water, Energy & Minerals",
+            "breakdown": "Land, surface/groundwater, energy, minerals, biotic & marine resources; forest/wildlife conservation & energy crisis",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_geo_optional_p2__economic_geography",
+        "name": "Economic Geography",
+        "topics": [
+          {
+            "id": "t_157_infrastructure_cropping_gree",
+            "unit": "3. Agriculture",
+            "title": "Infrastructure, Cropping & Green Revolution",
+            "breakdown": "Irrigation, seeds, fertilizers, institutional factors, cropping patterns, agricultural productivity, Green Revolution & dryland farming",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_158_allied_sectors_agro_climatic",
+            "unit": "3. Agriculture",
+            "title": "Allied Sectors & Agro-Climatic Regions",
+            "breakdown": "Livestock, White Revolution, aquaculture, sericulture, agro-climatic zones & agro-ecological regions",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_159_evolution_location_industria",
+            "unit": "4. Industry",
+            "title": "Evolution, Location & Industrial Complexes",
+            "breakdown": "Iron & steel, cotton textiles, sugar, fertilizers, paper, pharma, IT/knowledge parks, SEZs, tourism & eco-tourism",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_160_networks_ports_foreign_trade",
+            "unit": "5. Transport, Comm. & Trade",
+            "title": "Networks, Ports & Foreign Trade",
+            "breakdown": "Road, railway, waterway, airway & pipeline networks; ports as gateways of trade, trade policy, EPZs & IT/space communication",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_geo_optional_p2__human_regional",
+        "name": "Human & Regional",
+        "topics": [
+          {
+            "id": "t_161_races_tribes_languages_demog",
+            "unit": "6. Cultural Setting",
+            "title": "Races, Tribes, Languages & Demographics",
+            "breakdown": "Historical perspective of Indian society, racial/linguistic/ethnic diversities, religious minorities, tribes & demographic attributes",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_162_rural_urban_morphology",
+            "unit": "7. Settlements",
+            "title": "Rural & Urban Morphology",
+            "breakdown": "Rural settlement types/patterns, morphology of Indian cities, functional classification, conurbations, urban sprawl, slums & town planning",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_163_five_year_plans_area_program",
+            "unit": "8. Regional Development & Planning",
+            "title": "Five Year Plans & Area Programmes",
+            "breakdown": "Decentralised planning, Panchayati Raj, Command Area, Watershed, backward/desert/drought-prone/hill/tribal & island planning",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_geo_optional_p2__political_contemporary",
+        "name": "Political & Contemporary",
+        "topics": [
+          {
+            "id": "t_164_federalism_borders_geopoliti",
+            "unit": "9. Political Aspects",
+            "title": "Federalism, Borders & Geopolitics",
+            "breakdown": "Geographical basis of federalism, state reorganisation, international boundaries, cross-border terrorism & Indian Ocean geopolitics",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          },
+          {
+            "id": "t_165_hazards_pollution_disparitie",
+            "unit": "10. Contemporary Issues",
+            "title": "Hazards, Pollution, Disparities & River Linking",
+            "breakdown": "Landslides, earthquakes, floods/droughts, EIA, deforestation, desertification, regional disparities, river linking & globalisation",
+            "reference": "D.R. Khullar (India: A Comprehensive Geography)",
+            "examFocus": "Mains Only"
+          }
+        ]
+      },
+      {
+        "id": "paper_geo_optional_p2__map_work",
+        "name": "Map Work",
+        "topics": [
+          {
+            "id": "t_166_physical_economic_cultural_s",
+            "unit": "Compulsory India Map Section",
+            "title": "Physical, Economic & Cultural Sites",
+            "breakdown": "Mountains, passes, rivers, lakes, dams, National Parks, Biosphere Reserves, mines, ports & historical/cultural sites on India map",
+            "reference": "Oxford School Atlas",
+            "examFocus": "Mains Only"
+          }
+        ]
+      }
+    ]
+  }
+]
